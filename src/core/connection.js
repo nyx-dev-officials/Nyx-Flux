@@ -23,6 +23,14 @@ let pairingPhone = ''
 
 /** Boot (or reboot) the socket. Safe to call again after a close. */
 export async function startBot(auth) {
+  // Must run before the socket exists: it wraps the login-node encoder, and the
+  // login node is built and encrypted the moment the socket connects.
+  if (process.env.LID_MIGRATED === '1') {
+    const { patchLidMigration } = await import('./device-identity.js')
+    const result = patchLidMigration(true)
+    logger.info({ applied: result.applied }, 'lidDbMigrated forced to true')
+  }
+
   const { state, saveCreds } = await loadAuthState()
 
   let version
