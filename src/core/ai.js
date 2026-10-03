@@ -323,7 +323,7 @@ export async function transcribe(audioBuffer, mimetype = 'audio/ogg') {
 /** Fetch a page and hand the text to the model for summarising. */
 export async function summarizeUrl(chat, url, { words = 120 } = {}) {
   const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NoxBot/1.0)' },
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Flux/1.0)' },
     signal: AbortSignal.timeout(30_000),
     redirect: 'follow',
   }).catch(() => null)

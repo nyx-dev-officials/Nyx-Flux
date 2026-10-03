@@ -5,7 +5,7 @@ const currentLevel = () => String(process.env.LOG_LEVEL ?? 'info')
 const emit = (msg) => {
   const level = currentLevel()
   if (level === 'silent') return
-  const line = `[nox-baileys] ${msg}`
+  const line = `[flux] ${msg}`
   if (level === 'debug') console.debug(line)
   else console.log(line)
 }

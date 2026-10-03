@@ -9,7 +9,7 @@
  */
 
 export function patchMethod(target, name, wrapper) {
-  const slot = Symbol.for(`nox.baileys.${name}`)
+  const slot = Symbol.for(`flux.baileys.${name}`)
   const original = target[slot] ?? target[name]
   if (!original) return false
   target[slot] = original
@@ -20,4 +20,4 @@ export function patchMethod(target, name, wrapper) {
 }
 
 export const isPatched = (target, name) =>
-  Boolean(target[Symbol.for(`nox.baileys.${name}`)])
+  Boolean(target[Symbol.for(`flux.baileys.${name}`)])

@@ -37,7 +37,7 @@ const mediaKind = (m) =>
     ['imageMessage', 'videoMessage', 'audioMessage', 'stickerMessage', 'documentMessage'].includes(k),
   ) ?? null
 
-export function openCache(file = 'data/nox-cache.db') {
+export function openCache(file = 'data/flux-cache.db') {
   if (db) return db
   const full = path.isAbsolute(file) ? file : path.join(process.cwd(), file)
   db = new DatabaseSync(full)
@@ -97,7 +97,7 @@ function markRevoked(id) {
   }
 }
 
-export function installAntiDelete(sock, { file = 'data/nox-cache.db', onRevoke } = {}) {
+export function installAntiDelete(sock, { file = 'data/flux-cache.db', onRevoke } = {}) {
   if (installed) return false
   openCache(file)
   installed = true
@@ -126,7 +126,7 @@ export function installAntiDelete(sock, { file = 'data/nox-cache.db', onRevoke }
   return true
 }
 
-/* ── query helpers, used by `nox cache` ─────────────────────────────── */
+/* ── query helpers, used by `flux cache` ─────────────────────────────── */
 
 export function latest(chatId, limit = 10) {
   if (!db) return []

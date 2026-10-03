@@ -1,7 +1,8 @@
-import makeWASocket, {
+import {
   Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  makeWASocket,
 } from 'nyx-baileys'
 import qrcode from 'qrcode-terminal'
 import { config } from '../config.js'
