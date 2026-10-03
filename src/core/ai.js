@@ -77,26 +77,29 @@ function imageFromMessage(msg) {
   return inner?.url ?? null
 }
 
-/** OpenRouter chat completion. `signal` bounds the wait. */
-export async function chat(chat, prompt, { imageUrl, system } = {}) {
-  if (!config.openrouterKey) {
-    throw new Error('AI is not configured — set OPENROUTER_API_KEY in .env')
+/**
+ * OpenRouter answers **HTTP 200 with an error body** when the upstream provider
+ * is overloaded or rate-limited. That is not rare on a free tier — it is the
+ * normal failure mode. `res.ok` is true, so a naive check reads `choices` out of
+ * an error payload, gets undefined, and reports "model returned no text", which
+ * sends you hunting for a prompt bug that does not exist.
+ *
+ * Three outcomes have to stay distinguishable: provider down (retryable),
+ * refusal or genuinely empty completion (an answer of zero), and success.
+ */
+class ProviderError extends Error {
+  constructor(message, { status, retryable }) {
+    super(message)
+    this.name = 'ProviderError'
+    this.status = status
+    this.retryable = retryable
   }
+}
 
-  const messages = [
-    ...(system ? [{ role: 'system', content: system }] : []),
-    ...historyFor(chat),
-    {
-      role: 'user',
-      content: imageUrl
-        ? [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: imageUrl } },
-          ]
-        : prompt,
-    },
-  ]
+const RETRYABLE_CODES = new Set([429, 500, 502, 503, 504])
 
+/** One attempt. Throws `ProviderError` on any upstream failure. */
+async function requestCompletion(messages) {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -115,14 +118,82 @@ export async function chat(chat, prompt, { imageUrl, system } = {}) {
 
   if (!res.ok) {
     const body = await res.text()
-    throw new Error(`model ${res.status}: ${body.slice(0, 180)}`)
+    throw new ProviderError(`model ${res.status}: ${body.slice(0, 180)}`, {
+      status: res.status,
+      retryable: RETRYABLE_CODES.has(res.status),
+    })
   }
 
   const data = await res.json()
+
+  // 200 + error body — the common case on a busy free provider.
+  if (data?.error) {
+    const message = String(data.error.message ?? 'unknown provider error')
+    const code = Number(data.error.code ?? 0)
+    throw new ProviderError(`provider ${code || 'error'}: ${message}`, {
+      status: code || 502,
+      retryable: RETRYABLE_CODES.has(code) || /overload|temporarily|rate|timeout|capacity/i.test(message),
+    })
+  }
+
+  return data
+}
+
+/** OpenRouter chat completion, with bounded retry on transient provider errors. */
+export async function chat(chat, prompt, { imageUrl, system, retries = 2 } = {}) {
+  if (!config.openrouterKey) {
+    throw new Error('AI is not configured — set OPENROUTER_API_KEY in .env')
+  }
+
+  const messages = [
+    ...(system ? [{ role: 'system', content: system }] : []),
+    ...historyFor(chat),
+    {
+      role: 'user',
+      content: imageUrl
+        ? [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: imageUrl } },
+          ]
+        : prompt,
+    },
+  ]
+
+  let data = null
+  let failure = null
+
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      data = await requestCompletion(messages)
+      failure = null
+      break
+    } catch (err) {
+      failure = err
+      const retryable = err instanceof ProviderError && err.retryable
+      if (!retryable || attempt === retries) throw err
+
+      // Free tiers are shared and bursty; a short jittered wait clears most.
+      // Anything non-retryable fails immediately — retrying a 400 just spends
+      // the quota that produced it.
+      const backoff = 400 * 2 ** attempt
+      logger.warn({ attempt: attempt + 1, err: err.message }, 'ai retry')
+      await new Promise((r) => setTimeout(r, Math.floor(backoff / 2 + Math.random() * backoff)))
+    }
+  }
+
+  if (failure) throw failure
+
   const choice = data.choices?.[0]?.message ?? {}
   // reasoning-only models put text in `reasoning`; some return content:null
   const reply = choice.content ?? choice.reasoning ?? choice.reasoning_content
-  if (!reply) throw new Error(`model returned no text (finish: ${data.choices?.[0]?.finish_reason ?? 'n/a'})`)
+  if (!reply) {
+    // Now genuinely an empty completion, which is a different thing entirely
+    // from the provider being unavailable. Say which one it is.
+    throw new ProviderError(
+      `model completed with no text (finish: ${data.choices?.[0]?.finish_reason ?? 'absent'})`,
+      { status: 200, retryable: false },
+    )
+  }
 
   rememberTurn(chat, 'user', prompt)
   rememberTurn(chat, 'assistant', reply)
