@@ -256,40 +256,55 @@ export async function sendBrandedPost(
   sock,
   jid,
   text,
-  { media, title, url, body, thumb, quote } = {},
+  { media, title, url, body, thumb, quote, adReply } = {},
 ) {
-  // `thumbnailUrl` is deliberately NOT set by default.
+  // ── The link card is OFF by default ──────────────────────────────────
   //
-  // WhatsApp clients only resolve that field for hosts they recognise (their
-  // own CDN). An arbitrary https URL renders on web and is dropped on Android
-  // and iOS, which fails the whole card — the user sees "this message cannot
-  // be loaded" and the text goes with it.
+  // It has now broken twice, and the symptom was identical both times: web
+  // rendered it, Android and iOS refused the entire message with "this message
+  // cannot be loaded". Removing the thumbnail fixed neither, so the thumbnail
+  // was not the cause.
   //
-  // The reliable visual is the media itself: send the clip as the message body
-  // and let the card carry the title and link. That is what WhatsApp Business
-  // does for link posts, and it renders everywhere.
-  const info = proto.ContextInfo.ExternalAdReplyInfo.create({
-    title: String(title ?? 'FLUX').slice(0, 120),
-    body: String(body ?? text ?? '').slice(0, 220),
-    mediaType: media ? 2 : 0, // VIDEO when we attach one, NONE when text-only
-    sourceUrl: url,
-    // Opt-in escape hatch for a self-hosted thumbnail. Off unless configured.
-    ...(thumb ? { thumbnailUrl: thumb } : {}),
-  })
+  // The remaining explanation is that mobile clients validate `externalAdReply`
+  // far more strictly than web does. A card that claims to be an ad reply but
+  // omits the ad-attribution fields is plausible to the lenient web client and
+  // invalid to the mobile ones — and a card that fails validation takes the
+  // message with it, not just the card.
+  //
+  // So the default path sends no contextInfo at all: the clip renders, the text
+  // renders, and the link rides in the text where every client renders a URL
+  // correctly. Set BRAND_ADREPLY=1 to opt back in when testing on a real phone.
+  const wantCard = adReply ?? process.env.BRAND_ADREPLY === '1'
 
-  if (quote) {
-    info.quotedMessage = undefined
-  }
+  const info = wantCard
+    ? proto.ContextInfo.ExternalAdReplyInfo.create({
+        title: String(title ?? 'FLUX').slice(0, 120),
+        body: String(body ?? text ?? '').slice(0, 220),
+        mediaType: media ? 2 : 1, // VIDEO with media, IMAGE for a text card
+        sourceType: 'URL',
+        sourceId: String(url ?? '').slice(0, 200),
+        sourceUrl: url,
+        ...(thumb ? { thumbnailUrl: thumb } : {}),
+      })
+    : null
 
-  const contextInfo = proto.ContextInfo.create({
-    externalAdReply: info,
-    ...(quote ? { mentionedJid: undefined } : {}),
-  })
+  // No card: put the link in the text so it is still visible and tappable.
+  const caption = String(text ?? '')
+  const bodyText = !wantCard && url && !caption.includes(url)
+    ? `${caption}\n\n${url}`.trim()
+    : caption
+
+  const contextInfo = info
+    ? proto.ContextInfo.create({
+        externalAdReply: info,
+        ...(quote ? { mentionedJid: undefined } : {}),
+      })
+    : undefined
 
   if (!media) {
     return sock.sendMessage(jid, {
-      text: String(text ?? ''),
-      contextInfo,
+      text: bodyText,
+      ...(contextInfo ? { contextInfo } : {}),
     })
   }
 
