@@ -447,23 +447,50 @@ export const commands = {
     },
   },
 
+  /**
+   * `flux on` / `flux off` — the AI mode switch.
+   *
+   * Separate from `flux ai`, which is a one-shot question that needs no mode.
+   * Turning the mode on means every plain message is routed to a generator; off
+   * means prefix commands only.
+   */
+  on: {
+    usage: 'flux on',
+    description: 'turn AI mode on for this chat',
+    run({ chat: chatJid }) {
+      if (!aiConfigured()) return 'AI is not configured — set OPENROUTER_API_KEY in .env'
+      if (isAiMode(chatJid)) return 'AI mode is already *on*.'
+      setAiMode(chatJid, true)
+      const { cooldownSec, perHour } = aiModeLimits()
+      return [
+        '*AI mode on*',
+        'just type normally now — no prefix needed.',
+        '',
+        '◈ "make a pdf about X" · "draw a sticker saying Y" · "what is 17*23"',
+        `◈ limits: ${cooldownSec}s between replies, ${perHour}/hour`,
+        '',
+        '_flux off_ to close it · _flux ai <question>_ for a one-off without turning anything on',
+      ].join('\n')
+    },
+  },
+
+  off: {
+    usage: 'flux off',
+    description: 'turn AI mode off for this chat',
+    run({ chat: chatJid }) {
+      if (!isAiMode(chatJid)) return 'AI mode is already *off*.'
+      setAiMode(chatJid, false)
+      return 'AI mode *off* — prefix commands only.\n\n_flux on_ to switch it back.'
+    },
+  },
+
   ai: {
-    usage: 'flux ai [on|off] <question>',
-    description: 'AI chat — or switch AI mode on/off',
+    usage: 'flux ai <question>',
+    description: 'one-shot AI question — does not change AI mode',
     async run({ chat: chatJid, msg, args }) {
-      const toggle = (args[0] ?? '').toLowerCase()
-
-      if (toggle === 'on' || toggle === 'off') {
-        const on = setAiMode(chatJid, toggle === 'on')
-        const { cooldownSec, perHour } = aiModeLimits()
-        return on
-          ? `*AI mode ON*\n${rule()}\n◈ just type normally now — no prefix needed\n◈ i understand things like "make a pdf about X", "draw a sticker saying Y", "what is 17*23"\n◈ prefix commands (\`flux info\`) still work\n◈ limits: ${cooldownSec}s between replies, ${perHour}/hour\n\n🔓 \`flux ai off\` to close it`
-          : '*AI mode OFF* — prefix mode only.'
-      }
-
       const prompt = args.join(' ').trim()
-      if (!prompt) return 'usage: `flux ai <question>`  ·  `flux ai on` to switch AI mode on'
-      if (!aiConfigured()) return 'AI is off — set OPENROUTER_API_KEY in .env'
+      if (!prompt) return 'usage: `flux ai <question>`\n\n_flux on_ switches AI mode on for the whole chat.'
+      if (!aiConfigured()) return 'AI is not configured — set OPENROUTER_API_KEY in .env'
 
       const imageUrl = msg?.message?.imageMessage?.url ?? null
       const reply = await chat(chatJid, prompt, { imageUrl, system: FLUX_SYSTEM })

@@ -5,7 +5,7 @@ import { buildCategoryMenu, buildMenu, isCategory, resolveTap } from './menu.js'
 import { runGuards } from './hooks.js'
 import { sendBrandedPost } from './media.js'
 import { LIMITS } from './limits.js'
-import { aiModeGate, isAiMode } from './aimode.js'
+import { aiModeGate, isAiMode, shouldRespond } from './aimode.js'
 import { routeIntent } from './router.js'
 import { config } from '../config.js'
 import { tidy } from './util.js'
@@ -15,8 +15,18 @@ import { logger } from '../utils/logger.js'
 /** Global prefix — `flux`, any case. */
 const PREFIX_RE = /^\s*flux\b/i
 
-/** Every text reply carries this tag: the #1 anti-loop guard. */
+/**
+ * Every text reply carries this tag: the #1 anti-loop guard.
+ *
+ * It used to be prepended to outbound text as well, which meant the guard had
+ * to survive reading its own messages back. It no longer appears in output —
+ * replies are plain answers, with no name stamped on them — so the guard is
+ * `key.fromMe`, which is both exact and invisible.
+ */
 const TAG = '[flux]'
+
+/** True when the message came from this bot. The real loop guard. */
+const isSelf = (msg) => Boolean(msg?.key?.fromMe)
 
 /** Chats the bot never answers in. */
 const JUNK_JIDS = new Set([
@@ -54,8 +64,9 @@ function isOwnListEcho(msg) {
  * Falls back to an unquoted send if the client rejects the context.
  */
 function queuedSend(sock, jid, content, quoteKey) {
+  // No tag in the output. The bot signs nothing; it just answers.
   const payload =
-    typeof content === 'string' ? { text: `${TAG} ${tidy(content)}` } : content
+    typeof content === 'string' ? { text: tidy(content) } : content
 
   // branded post: text replies carry the looping clip + a link card
   if (config.brandMedia && typeof content === 'string' && payload.text) {
@@ -127,8 +138,12 @@ async function maybeReply(sock, msg) {
   const tap = resolveTap(msg)
   const text = tap ? null : extractText(msg.message)
 
+  // Loop guard: never react to our own messages.
+  if (isSelf(msg)) return
+
   if (!tap) {
     if (!text) return
+    // Legacy guard, kept so a message sent by an older build is still ignored.
     if (text.startsWith(TAG)) return
 
     // explicit prefix always wins
@@ -182,6 +197,14 @@ async function runCommand(sock, msg, jid, text, tap) {
  * the bot into a spammer.
  */
 async function runAiMode(sock, msg, jid, text) {
+  // Speak up when addressed, stay quiet otherwise. In a group this is what
+  // keeps the bot from answering every line of a conversation.
+  const verdict = shouldRespond({ msg, chat: jid, ourJid: sock.user?.id })
+  if (!verdict.answer) {
+    logger.debug({ jid, why: verdict.why }, 'ai mode: staying quiet')
+    return
+  }
+
   const blocked = aiModeGate(jid)
   if (blocked) return
 

@@ -24,9 +24,11 @@ const CATEGORIES = [
   {
     key: 'ai',
     title: '✦ AI Chat',
-    description: 'chat · memory · summarising',
+    description: 'on · off · ask · memory',
     rows: [
-      { id: 'ai', title: 'flux ai', description: 'chat · or switch mode on/off' },
+      { id: 'on', title: 'flux on', description: 'AI mode on for this chat' },
+      { id: 'off', title: 'flux off', description: 'AI mode off — prefix only' },
+      { id: 'ai', title: 'flux ai <q>', description: 'one-shot question, no mode needed' },
       { id: 'summarize', title: 'flux summarize', description: 'summarise any web page' },
       { id: 'aiclear', title: 'flux aiclear', description: 'forget the chat' },
       { id: 'aimodels', title: 'flux aimodels', description: 'AI status + models' },
