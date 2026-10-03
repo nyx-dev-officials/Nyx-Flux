@@ -1,4 +1,4 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys'
+import { generateWAMessageFromContent, proto } from 'nyx-baileys'
 import { rule } from '../core/util.js'
 
 /**

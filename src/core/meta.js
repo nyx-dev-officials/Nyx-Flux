@@ -1,7 +1,8 @@
 /**
  * Message metadata that actually exists in the WhatsApp protocol.
  *
- * Grounded in the installed @whiskeysockets/baileys WAProto schema:
+ * Grounded in the installed nyx-baileys WAProto schema (upstream
+ * @whiskeysockets/baileys, re-exported through our engine):
  *
  *   forwarded         boolean  → client renders the "Forwarded" label
  *   forwardingScore   number   → client renders "Forwarded N times"

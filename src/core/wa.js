@@ -2,7 +2,7 @@ import {
   generateWAMessageFromContent,
   prepareWAMessageMedia,
   proto,
-} from '@whiskeysockets/baileys'
+} from 'nyx-baileys'
 
 /**
  * Real WhatsApp buttons.

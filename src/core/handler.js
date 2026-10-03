@@ -67,6 +67,7 @@ function queuedSend(sock, jid, content, quoteKey) {
           media,
           title: config.brandTitle,
           url: config.brandUrl,
+          thumb: config.brandThumb,
           body: content.slice(0, 200),
           quote: quoteKey,
         })

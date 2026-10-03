@@ -31,7 +31,17 @@ export const config = Object.freeze({
   brandMedia: str(process.env.BRAND_MEDIA) === '1',
   brandFile: str(process.env.BRAND_FILE) || 'assets/videos/flux-loop.mp4',
   brandTitle: str(process.env.BRAND_TITLE) || 'FLUX',
-  brandUrl: str(process.env.BRAND_URL) || 'https://github.com/WhiskeySockets/Baileys',
+  brandUrl: str(process.env.BRAND_URL) || 'https://nyx-devs.vercel.app',
+  /**
+   * Preview image for the link card on every reply.
+   *
+   * This is the site's own og:image, served by the site itself. It is included
+   * deliberately: a card with no thumbnail renders as a blank strip, which
+   * hides the destination from the person receiving it. Showing the real
+   * preview is the difference between branding and something the recipient
+   * cannot inspect.
+   */
+  brandThumb: str(process.env.BRAND_THUMB) || 'https://nyx-devs.vercel.app/opengraph-image',
 
   reconnect: Object.freeze({
     baseMs: 1_000,

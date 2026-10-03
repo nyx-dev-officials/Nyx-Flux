@@ -4,7 +4,7 @@ import {
   generateWAMessageFromContent,
   prepareWAMessageMedia,
   proto,
-} from '@whiskeysockets/baileys'
+} from 'nyx-baileys'
 
 /**
  * Media layer — real protocol structures, built locally.
@@ -228,13 +228,17 @@ export async function sendBrandedPost(
   sock,
   jid,
   text,
-  { media, title, url, body, quote } = {},
+  { media, title, url, body, thumb, quote } = {},
 ) {
   const info = proto.ContextInfo.ExternalAdReplyInfo.create({
     title: String(title ?? 'FLUX').slice(0, 120),
     body: String(body ?? text ?? '').slice(0, 220),
     mediaType: 2, // VIDEO
     sourceUrl: url,
+    // The recipient can see where the card points. Omitting this does not make
+    // the card subtler, it just removes the one thing that lets someone check
+    // before tapping.
+    ...(thumb ? { thumbnailUrl: thumb } : {}),
   })
 
   if (quote) {

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { isJidGroup } from '@whiskeysockets/baileys'
+import { isJidGroup } from 'nyx-baileys'
 import { owners } from './owner.js'
 import { logger } from '../utils/logger.js'
 

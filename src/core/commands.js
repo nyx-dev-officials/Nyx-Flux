@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import { isJidGroup } from '@whiskeysockets/baileys'
+import { isJidGroup } from 'nyx-baileys'
 import { config } from '../config.js'
 import { owners } from './owner.js'
 import { clearNote, getNote, setNote } from './store.js'
@@ -82,7 +82,11 @@ import {
 } from './render2.js'
 
 const require = createRequire(import.meta.url)
-const baileysVersion = require('@whiskeysockets/baileys/package.json').version
+// Report the engine this bot actually runs on, not the upstream package it
+// wraps. `nyx-baileys/package.json` is exported explicitly by that package's
+// `exports` map; without that subpath Node refuses with
+// ERR_PACKAGE_PATH_NOT_EXPORTED.
+const engineVersion = require('nyx-baileys/package.json').version
 
 const BOOT = Date.now()
 
@@ -943,7 +947,7 @@ export const commands = {
         `◈ session   ${sessionLinked() ? 'linked' : 'fresh'}`,
         `◈ owners    ${owners().length}`,
         '',
-        `runtime: node ${process.version} · baileys ${baileysVersion}`,
+        `runtime: node ${process.version} · nyx-baileys ${engineVersion}`,
       ].join('\n')
     },
   },

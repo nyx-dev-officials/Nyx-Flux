@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { useMultiFileAuthState } from '@whiskeysockets/baileys'
+import { useMultiFileAuthState } from 'nyx-baileys'
 import { config } from '../config.js'
 
 let lockPath = null

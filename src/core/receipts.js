@@ -1,4 +1,4 @@
-import { isJidStatusBroadcast } from '@whiskeysockets/baileys'
+import { isJidStatusBroadcast } from 'nyx-baileys'
 import { config } from '../config.js'
 import { logger } from '../utils/logger.js'
 

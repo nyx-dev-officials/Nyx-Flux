@@ -2,7 +2,7 @@ import makeWASocket, {
   Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
-} from '@whiskeysockets/baileys'
+} from 'nyx-baileys'
 import qrcode from 'qrcode-terminal'
 import { config } from '../config.js'
 import { loadAuthState, wipeSession } from './auth.js'
