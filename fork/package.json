@@ -1,0 +1,11 @@
+{
+  "name": "nox-baileys",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ultra-Light Baileys layer — thin, audited wrapper that adds stealth modules on top of @whiskeysockets/baileys",
+  "main": "lib/index.js",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14"
+  }
+}

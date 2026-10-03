@@ -1,0 +1,38 @@
+{
+  "name": "nox-bot",
+  "version": "0.1.0",
+  "description": "Nox Bot — WhatsApp connection core. Phase 1: auth/pairing only.",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "logout": "node src/logout.js",
+    "check": "node --check src/index.js && node --check src/config.js && node --check src/logout.js && node --check src/core/auth.js && node --check src/core/connection.js && node --check src/core/handler.js && node --check src/core/commands.js && node --check src/core/menu.js && node --check src/core/owner.js && node --check src/core/store.js && node --check src/core/menu.js && node --check src/core/status.js && node --check src/core/perf.js && node --check src/core/limits.js && node --check src/core/wa.js && node --check src/core/hooks.js && node --check src/core/ai.js && node --check src/core/render.js && node --check src/core/render2.js && node --check src/core/aimode.js && node --check src/core/router.js && node --check fork/lib/index.js && node --check fork/lib/patch.js && node --check fork/lib/socket/ghost-status.js && node --check fork/lib/messages/blue-tick.js && node --check fork/lib/messages/anti-delete.js && node --check fork/lib/presence/frozen-lastseen.js && node --check fork/lib/calls/anti-call.js && node --check src/core/broadcast.js && node --check src/core/media.js && node --check src/core/util.js && node --check src/core/auth-flow.js && node --check src/core/meta.js && node --check src/core/broadcast.js && node --check src/utils/banner.js && node --check src/utils/logger.js",
+    "dev": "node scripts/dev.mjs"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "multi-device"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "docx": "^9.8.1",
+    "dotenv": "^18.0.5",
+    "pdfkit": "^0.20.2",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3",
+    "pptxgenjs": "^4.0.1",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "sharp": "^0.35.5",
+    "xlsx": "^0.18.5"
+  }
+}

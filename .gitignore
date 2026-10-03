@@ -1,0 +1,29 @@
+# secrets & state
+node_modules/
+auth/
+.env
+*.log
+
+# reference clones (never ship other people's repos)
+refs/
+_refs/
+
+data/
+test-output/
+scripts/
+
+# paired WhatsApp credentials — never commit
+auth/
+*.json.bak
+
+# large binaries
+assets/*.png
+assets/videos/*.mp4
+
+# local scratch
+.playwright/
+.cache/
+
+# large third-party archives — never commit (79MB + 246MB, other people's code)
+refs-archive/
+refs-baileys/

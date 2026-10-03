@@ -1,0 +1,281 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {
+  generateWAMessageFromContent,
+  prepareWAMessageMedia,
+  proto,
+} from '@whiskeysockets/baileys'
+
+/**
+ * Media layer — real protocol structures, built locally.
+ *
+ *  album        : grouped image/video set (albumMessage parent + children)
+ *  viewOnce     : image/video the recipient can only open once
+ *  adReply      : media with an external link card (externalAdReply)
+ *  headerCard   : image-header interactive card (the button-card look)
+ */
+
+/* ── media upload helper ───────────────────────────────────────────── */
+
+const read = (source) =>
+  fs.readFileSync(source).toString('base64')
+
+const guessMime = (file) => {
+  const ext = path.extname(file).toLowerCase()
+  return (
+    {
+      '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+      '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4',
+      '.mov': 'video/quicktime', '.pdf': 'application/pdf',
+    }[ext] ?? 'application/octet-stream'
+  )
+}
+
+const mediaFrom = (file) => ({
+  [guessMime(file).startsWith('video/') ? 'video' : 'image']: { url: file },
+})
+
+const upload = async (sock, file, extra = {}) =>
+  prepareWAMessageMedia(mediaFrom(file), {
+    upload: sock.waUploadToServer,
+    ...extra,
+  })
+
+/* ── album ─────────────────────────────────────────────────────────── */
+
+/**
+ * WhatsApp groups 2-10 images/videos into one album. The parent carries the
+ * expected counts; each child then goes out with albumParentKey pointing at it.
+ * Returns the number actually sent.
+ */
+export async function sendAlbum(sock, jid, files, { caption } = {}) {
+  const images = files.filter((f) => !guessMime(f).startsWith('video/'))
+  const videos = files.filter((f) => guessMime(f).startsWith('video/'))
+
+  if (!files.length) throw new Error('album needs at least 1 file')
+  if (files.length > 10) throw new Error('album holds at most 10 items')
+
+  // 1. parent stub so the client knows how many to expect
+  const parent = await generateWAMessageFromContent(
+    jid,
+    {
+      albumMessage: proto.Message.AlbumMessage.create({
+        expectedImageCount: images.length,
+        expectedVideoCount: videos.length,
+      }),
+    },
+    {},
+  )
+  const parentKey = parent.key
+
+  // relay the stub first — the client uses it to know how many items follow
+  await sock.relayMessage(jid, parent.message, {})
+
+  // 2. children, each tagged with the parent key
+  let sent = 0
+  for (const [i, file] of files.entries()) {
+    const media = await upload(sock, file)
+    const isVideo = guessMime(file).startsWith('video/')
+
+    const child = isVideo
+      ? { videoMessage: { ...media.video } }
+      : { imageMessage: { ...media.image } }
+
+    child[isVideo ? 'videoMessage' : 'imageMessage'].caption = caption
+      ? String(caption).slice(0, 900)
+      : ''
+    child[isVideo ? 'videoMessage' : 'imageMessage'].albumParentKey = parentKey
+
+    await sock.relayMessage(jid, child, {})
+    sent += 1
+  }
+
+  return { sent, images: images.length, videos: videos.length }
+}
+
+/* ── view once ─────────────────────────────────────────────────────── */
+
+export async function sendViewOnce(sock, jid, file, { caption } = {}) {
+  const isVideo = guessMime(file).startsWith('video/')
+  const media = await upload(sock, file)
+
+  const { message } = await generateWAMessageFromContent(
+    jid,
+    {
+      viewOnceMessage: {
+        message: isVideo
+          ? { videoMessage: { ...media.video, caption: caption?.slice(0, 200) } }
+          : { imageMessage: { ...media.image, caption: caption?.slice(0, 200) } },
+      },
+    },
+    {},
+  )
+
+  await sock.relayMessage(jid, message, {})
+  return true
+}
+
+/* ── external ad reply (link card on media) ─────────────────────────── */
+
+/**
+ * Renders as a media post with a tappable link card underneath — the format
+ * used by link-in-bio posts. The URL is a real destination the recipient
+ * actually opens; nothing is impersonated.
+ */
+export async function sendAdReply(sock, jid, file, { title, body, url, sourceUrl } = {}) {
+  if (!url) throw new Error('adReply needs a url')
+  const isVideo = guessMime(file).startsWith('video/')
+  const media = await upload(sock, file)
+
+  const { message } = await generateWAMessageFromContent(
+    jid,
+    {
+      videoMessage: isVideo
+        ? {
+            ...media.video,
+            contextInfo: proto.ContextInfo.create({
+              externalAdReply: proto.ContextInfo.ExternalAdReplyInfo.create({
+                title: String(title ?? '').slice(0, 200),
+                body: String(body ?? '').slice(0, 400),
+                mediaType: 1,
+                thumbnailUrl: media.video?.thumbnailUrl ?? null,
+                sourceUrl: sourceUrl ?? url,
+              }),
+            }),
+          }
+        : {
+            imageMessage: {
+              ...media.image,
+              contextInfo: proto.ContextInfo.create({
+                externalAdReply: proto.ContextInfo.ExternalAdReplyInfo.create({
+                  title: String(title ?? '').slice(0, 200),
+                  body: String(body ?? '').slice(0, 400),
+                  mediaType: 1,
+                  thumbnailUrl: media.image?.thumbnailUrl ?? null,
+                  sourceUrl: sourceUrl ?? url,
+                }),
+              }),
+            },
+          },
+    },
+    {},
+  )
+
+  await sock.relayMessage(jid, message, {})
+  return true
+}
+
+/* ── image-header button card ──────────────────────────────────────── */
+
+/**
+ * The look from your screenshot: image at the top, body text, then buttons.
+ * Uses nativeFlowMessage so the buttons are genuinely interactive
+ * (quick_reply / cta_url / cta_copy), with an optional image header.
+ */
+export async function sendHeaderCard(
+  sock,
+  jid,
+  { headerImage, body, footer, buttons = [] },
+  { quote } = {},
+) {
+  const header = headerImage
+    ? await prepareWAMessageMedia({ image: { url: headerImage } }, { upload: sock.waUploadToServer })
+    : {}
+
+  const { message } = await generateWAMessageFromContent(
+    jid,
+    {
+      viewOnceMessage: {
+        message: {
+          messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
+          interactiveMessage: proto.Message.InteractiveMessage.create({
+            header: proto.Message.InteractiveMessage.Header.create({
+              hasMediaAttachment: Boolean(headerImage),
+              title: headerImage ? undefined : (body ?? '').slice(0, 60),
+              ...header,
+            }),
+            body: proto.Message.InteractiveMessage.Body.create({
+              text: headerImage ? body ?? '' : (body ?? '').split('\n').slice(1).join('\n'),
+            }),
+            footer: proto.Message.InteractiveMessage.Footer.create({ text: footer ?? '' }),
+            nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
+              buttons: buttons.map((b) => ({
+                name: b.name,
+                buttonParamsJson: JSON.stringify(b.params),
+              })),
+            }),
+          }),
+        },
+      },
+    },
+    { quoted: quote },
+  )
+
+  await sock.relayMessage(jid, message, {})
+  return true
+}
+
+/* ── branded post (looping media + link card on every reply) ───────── */
+
+/**
+ * Sends text as a branded post: the looping clip plays inline (gifPlayback)
+ * with an externalAdReply card underneath carrying the title and a real link.
+ *
+ * The media is ours and the URL is ours — this is the same card format WhatsApp
+ * Business uses for link posts, not an impersonation of any account.
+ */
+export async function sendBrandedPost(
+  sock,
+  jid,
+  text,
+  { media, title, url, body, quote } = {},
+) {
+  const info = proto.ContextInfo.ExternalAdReplyInfo.create({
+    title: String(title ?? 'NOX BOT').slice(0, 120),
+    body: String(body ?? text ?? '').slice(0, 220),
+    mediaType: 2, // VIDEO
+    sourceUrl: url,
+  })
+
+  if (quote) {
+    info.quotedMessage = undefined
+  }
+
+  const contextInfo = proto.ContextInfo.create({
+    externalAdReply: info,
+    ...(quote ? { mentionedJid: undefined } : {}),
+  })
+
+  if (!media) {
+    return sock.sendMessage(jid, {
+      text: String(text ?? ''),
+      contextInfo,
+    })
+  }
+
+  const isVideo = guessMime(media).startsWith('video/')
+  const uploaded = await upload(sock, media)
+
+  const message = isVideo
+    ? {
+        videoMessage: {
+          ...uploaded.video,
+          gifPlayback: true, // renders as an inline loop
+          caption: text ? String(text).slice(0, 900) : '',
+          contextInfo,
+        },
+      }
+    : {
+        imageMessage: {
+          ...uploaded.image,
+          caption: text ? String(text).slice(0, 900) : '',
+          contextInfo,
+        },
+      }
+
+  const { message: built } = await generateWAMessageFromContent(jid, message, {})
+  await sock.relayMessage(jid, built, {})
+  return true
+}
+
+export { guessMime, read, upload }
