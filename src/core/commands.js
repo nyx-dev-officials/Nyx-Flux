@@ -31,7 +31,7 @@ import {
   historyFor,
   image,
   jsonPrompt,
-  NOX_SYSTEM,
+  FLUX_SYSTEM,
   speech,
   summarizeUrl,
   transcribe,
@@ -42,7 +42,7 @@ import { renderDocx, renderPdf, renderPptx, slug } from './render.js'
 import { sendAdReply, sendAlbum, sendHeaderCard, sendViewOnce } from './media.js'
 
 const HEADER_BANNER = 'assets/nyx-banner.png'
-const CLIP = 'assets/videos/nox-clip.mp4'
+const CLIP = 'assets/videos/flux-clip.mp4'
 import {
   addToWhitelist,
   cacheLatest,
@@ -195,11 +195,11 @@ const QUOTES = [
  */
 export const commands = {
   tts: {
-    usage: 'nox tts <text>',
+    usage: 'flux tts <text>',
     description: 'text → voice note',
     async run({ sock, jid, args, quote }) {
       const text = args.join(' ').trim()
-      if (!text) return 'usage: `nox tts <text>`'
+      if (!text) return 'usage: `flux tts <text>`'
 
       const { buffer } = await speech(text)
       await sock.sendMessage(jid, {
@@ -212,11 +212,11 @@ export const commands = {
   },
 
   music: {
-    usage: 'nox music <prompt>',
+    usage: 'flux music <prompt>',
     description: 'AI-generated music clip',
     async run({ sock, jid, args, quote }) {
       const prompt = args.join(' ').trim()
-      if (!prompt) return 'usage: `nox music <prompt>`'
+      if (!prompt) return 'usage: `flux music <prompt>`'
 
       const { buffer } = await speech(prompt, { voice: 'alloy' })
       await sock.sendMessage(jid, {
@@ -230,11 +230,11 @@ export const commands = {
   },
 
   transcribe: {
-    usage: 'nox transcribe',
+    usage: 'flux transcribe',
     description: 'reply to a voice note → text',
     async run({ sock, jid, msg }) {
       const audio = msg?.message?.audioMessage
-      if (!audio) return 'reply to a voice note with `nox transcribe`'
+      if (!audio) return 'reply to a voice note with `flux transcribe`'
 
       const buffer = await sock.downloadMediaMessage(
         audio,
@@ -248,11 +248,11 @@ export const commands = {
   },
 
   xlsx: {
-    usage: 'nox xlsx <topic>',
+    usage: 'flux xlsx <topic>',
     description: 'AI-written spreadsheet',
     async run({ sock, jid, args, quote }) {
       const topic = args.join(' ').trim()
-      if (!topic) return 'usage: `nox xlsx <topic>`'
+      if (!topic) return 'usage: `flux xlsx <topic>`'
 
       const data = await jsonPrompt(
         jid,
@@ -274,11 +274,11 @@ export const commands = {
   },
 
   html: {
-    usage: 'nox html <topic>',
+    usage: 'flux html <topic>',
     description: 'AI-written HTML page',
     async run({ sock, jid, args, quote }) {
       const topic = args.join(' ').trim()
-      if (!topic) return 'usage: `nox html <topic>`'
+      if (!topic) return 'usage: `flux html <topic>`'
 
       const data = await jsonPrompt(
         jid,
@@ -300,11 +300,11 @@ export const commands = {
   },
 
   qr: {
-    usage: 'nox qr <text>',
+    usage: 'flux qr <text>',
     description: 'QR code image',
     async run({ sock, jid, args, quote }) {
       const text = args.join(' ').trim()
-      if (!text) return 'usage: `nox qr <text>`'
+      if (!text) return 'usage: `flux qr <text>`'
 
       const buffer = await renderQr(text)
       await sock.sendMessage(jid, {
@@ -317,11 +317,11 @@ export const commands = {
   },
 
   sticker: {
-    usage: 'nox sticker <text>',
+    usage: 'flux sticker <text>',
     description: 'text → WhatsApp sticker',
     async run({ sock, jid, args, quote }) {
       const text = args.join(' ').trim()
-      if (!text) return 'usage: `nox sticker <text>`'
+      if (!text) return 'usage: `flux sticker <text>`'
 
       const card = await renderTextCard(text)
       const buffer = await renderSticker(card)
@@ -334,11 +334,11 @@ export const commands = {
   },
 
   hd: {
-    usage: 'nox hd',
+    usage: 'flux hd',
     description: 'upscale the image you replied to',
     async run({ sock, jid, msg, quote }) {
       const img = msg?.message?.imageMessage
-      if (!img) return 'reply to an image with `nox hd`'
+      if (!img) return 'reply to an image with `flux hd`'
 
       const buffer = await sock.downloadMediaMessage(
         img,
@@ -357,12 +357,12 @@ export const commands = {
   },
 
   poll: {
-    usage: 'nox poll <question> | <a> | <b>',
+    usage: 'flux poll <question> | <a> | <b>',
     description: 'poll message',
     async run({ sock, jid, args, quote }) {
       const [question, ...options] = args.join(' ').split('|').map((s) => s.trim()).filter(Boolean)
       if (!question || options.length < 2) {
-        return 'usage: `nox poll Pizza or sushi? | Pizza | Sushi`'
+        return 'usage: `flux poll Pizza or sushi? | Pizza | Sushi`'
       }
 
       await sock.sendMessage(jid, {
@@ -378,12 +378,12 @@ export const commands = {
   },
 
   vcard: {
-    usage: 'nox vcard <name> <number>',
+    usage: 'flux vcard <name> <number>',
     description: 'contact card',
     async run({ sock, jid, args, quote }) {
       const [name, ...rest] = args
       const number = rest.join('').replace(/\D/g, '')
-      if (!name || !number) return 'usage: `nox vcard Bian 628123456789`'
+      if (!name || !number) return 'usage: `flux vcard Bian 628123456789`'
 
       await sock.sendMessage(jid, {
         contacts: {
@@ -397,13 +397,13 @@ export const commands = {
   },
 
   loc: {
-    usage: 'nox loc <lat,lng> [name]',
+    usage: 'flux loc <lat,lng> [name]',
     description: 'location pin',
     async run({ sock, jid, args, quote }) {
       const [coords, ...rest] = args
       const [lat, lng] = String(coords ?? '').split(',').map(Number)
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        return 'usage: `nox loc -6.2088,106.8456 Jakarta`'
+        return 'usage: `flux loc -6.2088,106.8456 Jakarta`'
       }
 
       await sock.sendMessage(jid, {
@@ -415,11 +415,11 @@ export const commands = {
   },
 
   summarize: {
-    usage: 'nox summarize <url>',
+    usage: 'flux summarize <url>',
     description: 'AI summary of any page',
     async run({ chat: chatJid, args }) {
       const url = args[0]
-      if (!url) return 'usage: `nox summarize https://...`'
+      if (!url) return 'usage: `flux summarize https://...`'
       if (!aiConfigured()) return 'AI is off — set OPENROUTER_API_KEY in .env'
       const summary = await summarizeUrl(chatJid, url)
       return `*${url}*\n${rule()}\n${summary.slice(0, 2_500)}`
@@ -427,13 +427,13 @@ export const commands = {
   },
 
   banner: {
-    usage: 'nox banner <headline>',
+    usage: 'flux banner <headline>',
     description: 'typographic banner image',
     async run({ sock, jid, args, quote }) {
       const headline = args.join(' ').trim()
-      if (!headline) return 'usage: `nox banner Hello world`'
+      if (!headline) return 'usage: `flux banner Hello world`'
 
-      const buffer = await renderBanner(headline.slice(0, 40), 'nox bot')
+      const buffer = await renderBanner(headline.slice(0, 40), 'flux')
       await sock.sendMessage(jid, {
         image: buffer,
         caption: headline.slice(0, 200),
@@ -444,7 +444,7 @@ export const commands = {
   },
 
   ai: {
-    usage: 'nox ai [on|off] <question>',
+    usage: 'flux ai [on|off] <question>',
     description: 'AI chat — or switch AI mode on/off',
     async run({ chat: chatJid, msg, args }) {
       const toggle = (args[0] ?? '').toLowerCase()
@@ -453,38 +453,38 @@ export const commands = {
         const on = setAiMode(chatJid, toggle === 'on')
         const { cooldownSec, perHour } = aiModeLimits()
         return on
-          ? `*AI mode ON*\n${rule()}\n◈ just type normally now — no prefix needed\n◈ i understand things like "make a pdf about X", "draw a sticker saying Y", "what is 17*23"\n◈ prefix commands (\`nox info\`) still work\n◈ limits: ${cooldownSec}s between replies, ${perHour}/hour\n\n🔓 \`nox ai off\` to close it`
+          ? `*AI mode ON*\n${rule()}\n◈ just type normally now — no prefix needed\n◈ i understand things like "make a pdf about X", "draw a sticker saying Y", "what is 17*23"\n◈ prefix commands (\`flux info\`) still work\n◈ limits: ${cooldownSec}s between replies, ${perHour}/hour\n\n🔓 \`flux ai off\` to close it`
           : '*AI mode OFF* — prefix mode only.'
       }
 
       const prompt = args.join(' ').trim()
-      if (!prompt) return 'usage: `nox ai <question>`  ·  `nox ai on` to switch AI mode on'
+      if (!prompt) return 'usage: `flux ai <question>`  ·  `flux ai on` to switch AI mode on'
       if (!aiConfigured()) return 'AI is off — set OPENROUTER_API_KEY in .env'
 
       const imageUrl = msg?.message?.imageMessage?.url ?? null
-      const reply = await chat(chatJid, prompt, { imageUrl, system: NOX_SYSTEM })
+      const reply = await chat(chatJid, prompt, { imageUrl, system: FLUX_SYSTEM })
       return reply.slice(0, 3_500)
     },
   },
 
   aiclear: {
-    usage: 'nox aiclear',
+    usage: 'flux aiclear',
     description: 'forget the AI conversation',
     run({ chat: chatJid }) {
       const cleared = clearMemory(chatJid)
       const modeOff = !isAiMode(chatJid)
       return cleared || modeOff
-        ? 'AI memory cleared. AI mode is still ON — `nox ai off` to close it.'
+        ? 'AI memory cleared. AI mode is still ON — `flux ai off` to close it.'
         : 'nothing to clear.'
     },
   },
 
   img: {
-    usage: 'nox img <prompt>',
+    usage: 'flux img <prompt>',
     description: 'AI image (Pollinations)',
     async run({ sock, jid, args, quote }) {
       const prompt = args.join(' ').trim()
-      if (!prompt) return 'usage: `nox img <prompt>`'
+      if (!prompt) return 'usage: `flux img <prompt>`'
 
       const { buffer, mimetype } = await image(prompt)
       await sock.sendMessage(jid, {
@@ -498,11 +498,11 @@ export const commands = {
   },
 
   video: {
-    usage: 'nox video <prompt>',
+    usage: 'flux video <prompt>',
     description: 'AI video (needs Pollinations key)',
     async run({ sock, jid, args, quote }) {
       const prompt = args.join(' ').trim()
-      if (!prompt) return 'usage: `nox video <prompt>`'
+      if (!prompt) return 'usage: `flux video <prompt>`'
 
       const { buffer } = await video(prompt)
       await sock.sendMessage(jid, {
@@ -515,11 +515,11 @@ export const commands = {
   },
 
   pdf: {
-    usage: 'nox pdf <topic>',
+    usage: 'flux pdf <topic>',
     description: 'AI-written PDF document',
     async run({ sock, jid, args, quote }) {
       const topic = args.join(' ').trim()
-      if (!topic) return 'usage: `nox pdf <topic>`'
+      if (!topic) return 'usage: `flux pdf <topic>`'
 
       const data = await jsonPrompt(
         jid,
@@ -541,11 +541,11 @@ export const commands = {
   },
 
   doc: {
-    usage: 'nox doc <topic>',
+    usage: 'flux doc <topic>',
     description: 'AI-written DOCX document',
     async run({ sock, jid, args, quote }) {
       const topic = args.join(' ').trim()
-      if (!topic) return 'usage: `nox doc <topic>`'
+      if (!topic) return 'usage: `flux doc <topic>`'
 
       const data = await jsonPrompt(
         jid,
@@ -567,11 +567,11 @@ export const commands = {
   },
 
   slide: {
-    usage: 'nox slide <topic>',
+    usage: 'flux slide <topic>',
     description: 'AI-written slide deck (PPTX)',
     async run({ sock, jid, args, quote }) {
       const topic = args.join(' ').trim()
-      if (!topic) return 'usage: `nox slide <topic>`'
+      if (!topic) return 'usage: `flux slide <topic>`'
 
       const data = await jsonPrompt(
         jid,
@@ -593,11 +593,11 @@ export const commands = {
   },
 
   aimodels: {
-    usage: 'nox aimodels',
+    usage: 'flux aimodels',
     description: 'AI status + free model options',
     run() {
       return [
-        '*NOX BOT* — AI',
+        '*FLUX* — AI',
         rule,
         `◈ brain     ${config.aiModel}`,
         `◈ context   up to 1M tokens (free tier)`,
@@ -611,7 +611,7 @@ export const commands = {
   },
 
   list: {
-    usage: 'nox list [add|del] …',
+    usage: 'flux list [add|del] …',
     description: 'saved recipient lists for broadcast',
     ownerOnly: true,
     run({ args }) {
@@ -619,21 +619,21 @@ export const commands = {
 
       if (!action) {
         const s = broadcastStats()
-        if (!s.lists) return 'no lists yet. add one: `nox list add clients 628123456789`'
+        if (!s.lists) return 'no lists yet. add one: `flux list add clients 628123456789`'
         return [
-          '*NOX BOT* — lists*',
+          '*FLUX* — lists*',
           rule,
           ...broadcastNames().map((n) => {
             const l = broadcastGet(n)
             return `◈ *${n}* — ${l.targets.length} target(s)`
           }),
           '',
-          `send: \`nox send @name <kind> <file|text> [caption]\``,
+          `send: \`flux send @name <kind> <file|text> [caption]\``,
         ].join('\n')
       }
 
       if (action === 'add') {
-        if (!name || !value) return 'usage: `nox list add <name> <number> [label]`'
+        if (!name || !value) return 'usage: `flux list add <name> <number> [label]`'
         const { list, added } = broadcastAdd(name, value, label ?? '')
         return added
           ? `+${String(value).replace(/\D/g, '')} added to *${list.name}* (${list.targets.length} total)`
@@ -641,13 +641,13 @@ export const commands = {
       }
 
       if (action === 'del' || action === 'rm') {
-        if (!name || !value) return 'usage: `nox list rm <name> <number>`'
+        if (!name || !value) return 'usage: `flux list rm <name> <number>`'
         const removed = broadcastRemove(name, value)
         return removed ? `removed.` : 'was not in that list.'
       }
 
       if (action === 'delete') {
-        if (!name) return 'usage: `nox list delete <name>`'
+        if (!name) return 'usage: `flux list delete <name>`'
         return broadcastDelete(name) ? `*${name}* deleted.` : `no list called *${name}*.`
       }
 
@@ -656,15 +656,15 @@ export const commands = {
   },
 
   send: {
-    usage: 'nox send @list <kind> <file|text> [caption]',
+    usage: 'flux send @list <kind> <file|text> [caption]',
     description: 'paced broadcast to a list (owner-only)',
     ownerOnly: true,
     async run({ sock, chat: chatJid, args, quote }) {
       const [ref, kind = 'text', source, ...rest] = args
       if (!ref || !source) {
         return [
-          'usage: `nox send @clients text hello everyone`',
-          '       `nox send @clients image ./pic.png my caption`',
+          'usage: `flux send @clients text hello everyone`',
+          '       `flux send @clients image ./pic.png my caption`',
         ].join('\n')
       }
 
@@ -672,7 +672,7 @@ export const commands = {
       const list = broadcastGet(name)
       if (!list) {
         return (
-          `no list called *${name}*. add one: \`nox list add ${name} 628123456789\``
+          `no list called *${name}*. add one: \`flux list add ${name} 628123456789\``
         )
       }
       if (!list.targets.length) return `*${name}* is empty.`
@@ -685,14 +685,14 @@ export const commands = {
         bcPending.set(chatJid, { key, at: Date.now() })
         const kindNote = kind === 'text' ? 'text' : `file ${pathBasename(source)}`
         return [
-          '*NOX BOT* — send preview*',
+          '*FLUX* — send preview*',
           rule,
           `◈ list     *${name}*`,
           `◈ payload  ${kind} · ${kindNote}`,
           ...(caption ? [`◈ caption  ${caption.slice(0, 80)}`] : []),
           `◈ targets  *${Math.min(list.targets.length, 50)}*${list.targets.length > 50 ? ' (capped at 50 per send)' : ''}`,
           '',
-          `to actually send: \`nox send @${name} ${kind} ${kind === 'text' ? '"' + source.slice(0, 40) + '"' : pathBasename(source)}${caption ? ' ' + caption : ''} confirm\``,
+          `to actually send: \`flux send @${name} ${kind} ${kind === 'text' ? '"' + source.slice(0, 40) + '"' : pathBasename(source)}${caption ? ' ' + caption : ''} confirm\``,
           `preview expires in 90s.`,
         ].join('\n')
       }
@@ -710,7 +710,7 @@ export const commands = {
       const report = await bcBroadcast(sock, chatJid, list, payload)
 
       return [
-        '*NOX BOT* — sent*',
+        '*FLUX* — sent*',
         rule,
         `◈ delivered  *${report.sent}* / ${report.total}`,
         ...(report.failed.length ? [`◈ failed    ${report.failed.slice(0, 3).join(', ')}`] : []),
@@ -720,13 +720,13 @@ export const commands = {
   },
 
   stealth: {
-    usage: 'nox stealth',
+    usage: 'flux stealth',
     description: 'status of the 5 stealth modules',
     ownerOnly: true,
     run() {
       const s = stealthState()
       return [
-        '*NOX BOT* — stealth',
+        '*FLUX* — stealth',
         rule,
         `◈ 1 ghost status    ${s.ghostStatusView.installed ? 'ON · status receipts suppressed' : 'off'}`,
         `◈ 2 anti-delete     ${s.antiDelete.installed ? `ON · ${s.antiDelete.messages} cached, ${s.antiDelete.revoked} revoked` : 'off'}`,
@@ -740,7 +740,7 @@ export const commands = {
   },
 
   cache: {
-    usage: 'nox cache [latest|revoked]',
+    usage: 'flux cache [latest|revoked]',
     description: 'recover messages from the anti-delete cache',
     async run({ jid, args }) {
       const what = (args[0] ?? 'latest').toLowerCase()
@@ -748,7 +748,7 @@ export const commands = {
         const rows = cacheRevoked(8)
         if (!rows.length) return 'cache: nothing deleted yet.'
         return [
-          '*NOX BOT* — deleted messages*',
+          '*FLUX* — deleted messages*',
           rule,
           ...rows.map((r) => `◈ \`${r.id}\` ${r.body ?? `[${r.media_kind}]`}`),
         ].join('\n')
@@ -757,7 +757,7 @@ export const commands = {
       const rows = cacheLatest(jid, 8)
       if (!rows.length) return 'cache is empty for this chat.'
       return [
-        '*NOX BOT* — cache (this chat)*',
+        '*FLUX* — cache (this chat)*',
         rule,
         ...rows.map((r) => `◈ \`${r.id}\` ${r.body ?? `[${r.media_kind}]`}${r.revoked_at ? ' _deleted_' : ''}`),
       ].join('\n')
@@ -765,7 +765,7 @@ export const commands = {
   },
 
   whitelist: {
-    usage: 'nox whitelist <number>',
+    usage: 'flux whitelist <number>',
     description: 'numbers that still get blue ticks',
     ownerOnly: true,
     run({ args }) {
@@ -773,7 +773,7 @@ export const commands = {
       if (!n) {
         const list = blueTickWhitelist()
         return list.length
-          ? `*NOX BOT* — blue tick whitelist*\n${rule()}\n${list.map((x) => `◈ +${x}`).join('\n')}`
+          ? `*FLUX* — blue tick whitelist*\n${rule()}\n${list.map((x) => `◈ +${x}`).join('\n')}`
           : 'whitelist is empty — nobody gets read receipts.'
       }
       addToWhitelist(n)
@@ -782,11 +782,11 @@ export const commands = {
   },
 
     forward: {
-    usage: 'nox forward <number>',
+    usage: 'flux forward <number>',
     description: 'repost a message you replied to (keeps "forwarded N times")',
     async run({ sock, msg, args }) {
       const to = String(args[0] ?? '').replace(/\D/g, '')
-      if (!to) return 'usage: reply to a message, then `nox forward <62xxx>`'
+      if (!to) return 'usage: reply to a message, then `flux forward <62xxx>`'
 
       const source = quotedMessage(msg)
       if (!source) return 'reply to the message you want to forward first.'
@@ -803,11 +803,11 @@ export const commands = {
   },
 
   meta: {
-    usage: 'nox meta',
+    usage: 'flux meta',
     description: 'which message metadata is real',
     run() {
       return [
-        '*NOX BOT* — message metadata*',
+        '*FLUX* — message metadata*',
         rule,
         '*real in the protocol:*',
         ...Object.entries(SUPPORTED_METADATA).map(([k, v]) => `◈ ${k}\n   ${v}`),
@@ -819,15 +819,15 @@ export const commands = {
   },
 
     announce: {
-    usage: 'nox announce <text>',
+    usage: 'flux announce <text>',
     description: 'text every list target (owner)',
     ownerOnly: true,
     async run({ sock, args }) {
       const text = args.join(' ').trim()
-      if (!text) return 'usage: `nox announce hello everyone`'
+      if (!text) return 'usage: `flux announce hello everyone`'
 
       const s = broadcastStats()
-      if (!s.targets) return 'no lists yet. add targets: `nox list add clients 628123456789`'
+      if (!s.targets) return 'no lists yet. add targets: `flux list add clients 628123456789`'
 
       const blocked = announceGate()
       if (blocked) return `not now — ${blocked}`
@@ -846,7 +846,7 @@ export const commands = {
       }
 
       return [
-        '*NOX BOT* — announced*',
+        '*FLUX* — announced*',
         rule,
         `◈ delivered  ${delivered}`,
         `◈ failed     ${failed}`,
@@ -856,14 +856,14 @@ export const commands = {
   },
 
   limits: {
-    usage: 'nox limits',
+    usage: 'flux limits',
     description: 'announce + broadcast pacing in effect',
     ownerOnly: true,
     run() {
       const l = announcementLimits()
       const s = broadcastStats()
       return [
-        '*NOX BOT* — limits*',
+        '*FLUX* — limits*',
         rule,
         `◈ announce rate    ${l.perHour}/hour`,
         `◈ announce gap     ${l.minGapSec}s`,
@@ -877,13 +877,13 @@ export const commands = {
   },
 
   speed: {
-    usage: 'nox speed',
+    usage: 'flux speed',
     description: 'event-loop lag',
     run() {
       const { lastLagMs, avgLagMs } = perf()
       const verdict = avgLagMs <= 20 ? 'smooth' : avgLagMs <= 100 ? 'normal' : 'busy'
       return [
-        '*NOX BOT* — speed*',
+        '*FLUX* — speed*',
         rule,
         `◈ loop lag  ${avgLagMs} ms avg (${verdict})`,
         `◈ last tick ${lastLagMs} ms`,
@@ -892,12 +892,12 @@ export const commands = {
   },
 
   runtime: {
-    usage: 'nox runtime',
+    usage: 'flux runtime',
     description: 'uptime + memory',
     run() {
       const mem = process.memoryUsage().rss / 1e6
       return [
-        '*NOX BOT* — runtime*',
+        '*FLUX* — runtime*',
         rule,
         `◈ up       ${uptime()}`,
         `◈ memory   ${mem.toFixed(0)} MB`,
@@ -907,13 +907,13 @@ export const commands = {
   },
 
   status: {
-    usage: 'nox status',
+    usage: 'flux status',
     description: 'socket + session state',
     run() {
       const s = stealthState()
       const socketState = s.frozenLastSeen.streamClosed ? 'connected · presence closed' : 'connected'
       return [
-        '*NOX BOT* — status*',
+        '*FLUX* — status*',
         rule,
         `◈ socket    ${socketState}`,
         `◈ session   ${sessionLinked() ? 'linked' : 'fresh'}`,
@@ -924,7 +924,7 @@ export const commands = {
   },
 
   info: {
-    usage: 'nox info',
+    usage: 'flux info',
     description: 'full status card',
     run({ sock }) {
       const user = sock.user ?? {}
@@ -933,7 +933,7 @@ export const commands = {
       const { avgLagMs } = perf()
 
       return [
-        '*NOX BOT*',
+        '*FLUX*',
         rule,
         `◈ number    +${number}`,
         `◈ name      ${user.name ?? '—'}`,
@@ -949,7 +949,7 @@ export const commands = {
   },
 
   menu: {
-    usage: 'nox menu [category]',
+    usage: 'flux menu [category]',
     description: 'button menu',
     async run({ sock, jid, quote, args }) {
       const want = String(args?.[0] ?? '').replace(/^cat:/, '')
@@ -967,12 +967,12 @@ export const commands = {
           jid,
           {
             headerImage: HEADER_BANNER,
-            body: '*NOX BOT*\nChoose a category from the menu below.',
-            footer: 'prefix · nox',
+            body: '*FLUX*\nChoose a category from the menu below.',
+            footer: 'prefix · flux',
             buttons: [
               quickReply('≡  Menu', 'cat:root'),
               ctaUrl('✦  Baileys', 'https://github.com/WhiskeySockets/Baileys'),
-              ctaCopy('⚡  Copy', 'nox'),
+              ctaCopy('⚡  Copy', 'flux'),
             ],
           },
           { quote },
@@ -985,12 +985,12 @@ export const commands = {
   },
 
   clip: {
-    usage: 'nox clip',
+    usage: 'flux clip',
     description: 'send the bundled clip as a link-card post',
     async run({ sock, jid }) {
       if (!fs.existsSync(CLIP)) return 'clip is missing from assets/videos.'
       await sendAdReply(sock, jid, CLIP, {
-        title: 'NOX BOT',
+        title: 'FLUX',
         body: 'installed · link card',
         url: 'https://github.com/WhiskeySockets/Baileys',
       })
@@ -999,38 +999,38 @@ export const commands = {
   },
 
   album: {
-    usage: 'nox album <file> <file> …',
+    usage: 'flux album <file> <file> …',
     description: 'send 2-10 images as one album',
     async run({ sock, jid, args }) {
       const files = args.filter((a) => fs.existsSync(a))
-      if (files.length < 2) return 'usage: `nox album a.png b.png c.png` (2-10 files)'
+      if (files.length < 2) return 'usage: `flux album a.png b.png c.png` (2-10 files)'
       const r = await sendAlbum(sock, jid, files.slice(0, 10), { caption: '' })
       return `album sent — ${r.sent} item(s): ${r.images} image, ${r.videos} video`
     },
   },
 
   once: {
-    usage: 'nox once <file>',
+    usage: 'flux once <file>',
     description: 'send an image or video as view-once',
     async run({ sock, jid, args }) {
       const file = args.find((a) => fs.existsSync(a))
-      if (!file) return 'usage: `nox once ./pic.png`'
+      if (!file) return 'usage: `flux once ./pic.png`'
       await sendViewOnce(sock, jid, file, { caption: '' })
       return null
     },
   },
 
   buttons: {
-    usage: 'nox buttons',
+    usage: 'flux buttons',
     description: 'live button demo (reply / link / copy)',
     async run({ sock, jid }) {
       await sendNativeFlow(sock, jid, {
         body: 'Real WhatsApp buttons — tap one:',
-        footer: 'Nox Bot',
+        footer: 'FLUX',
         buttons: [
           quickReply('Open menu', 'menu'),
           ctaUrl('Baileys repo', 'https://github.com/WhiskeySockets/Baileys'),
-          ctaCopy('Copy bot id', 'NOX-BOT'),
+          ctaCopy('Copy bot id', 'FLUX'),
         ],
         quote: null,
       })
@@ -1039,14 +1039,14 @@ export const commands = {
   },
 
   callme: {
-    usage: 'nox callme',
+    usage: 'flux callme',
     description: 'call button card',
     async run({ sock, jid, msg }) {
       const number = (sock.user?.id ?? '').split(':')[0]
       if (!number) return 'no number available.'
       await sendHydrated(sock, jid, {
         text: `Call the bot number:`,
-        footer: 'Nox Bot',
+        footer: 'FLUX',
         call: number,
         callText: `Call +${number}`,
         quote: msg.key,
@@ -1056,14 +1056,14 @@ export const commands = {
   },
 
   open: {
-    usage: 'nox open <url>',
+    usage: 'flux open <url>',
     description: 'url button card',
     async run({ sock, jid, msg, args }) {
       const url = args[0]
-      if (!url) return 'usage: `nox open <url>`'
+      if (!url) return 'usage: `flux open <url>`'
       await sendHydrated(sock, jid, {
         text: `Opening ${url}`,
-        footer: 'Nox Bot',
+        footer: 'FLUX',
         url,
         urlText: 'Open link',
         quote: msg.key,
@@ -1073,14 +1073,14 @@ export const commands = {
   },
 
   copy: {
-    usage: 'nox copy <text>',
+    usage: 'flux copy <text>',
     description: 'copy-to-clipboard button',
     async run({ sock, jid, args }) {
       const text = args.join(' ')
-      if (!text) return 'usage: `nox copy <text>`'
+      if (!text) return 'usage: `flux copy <text>`'
       await sendNativeFlow(sock, jid, {
         body: 'Tap to copy:',
-        footer: 'Nox Bot',
+        footer: 'FLUX',
         buttons: [ctaCopy('Copy text', text.slice(0, 120))],
       })
       return null
@@ -1088,7 +1088,7 @@ export const commands = {
   },
 
   calc: {
-    usage: 'nox calc <math>',
+    usage: 'flux calc <math>',
     description: 'calculator (+ − × ÷ ^ %)',
     run({ args }) {
       const expr = args.join(' ')
@@ -1099,7 +1099,7 @@ export const commands = {
   },
 
   quote: {
-    usage: 'nox quote',
+    usage: 'flux quote',
     description: 'random quote',
     run() {
       return QUOTES[Math.floor(Math.random() * QUOTES.length)]
@@ -1107,20 +1107,20 @@ export const commands = {
   },
 
   totalcmd: {
-    usage: 'nox totalcmd',
+    usage: 'flux totalcmd',
     description: 'how many commands exist',
     run() {
-      return `*NOX BOT*\n${rule()}\n◈ commands  *${Object.keys(commands).length}*\n◈ guards    ${GUARD_KEYS.length}`
+      return `*FLUX*\n${rule()}\n◈ commands  *${Object.keys(commands).length}*\n◈ guards    ${GUARD_KEYS.length}`
     },
   },
 
   server: {
-    usage: 'nox server',
+    usage: 'flux server',
     description: 'host stats',
     run() {
       const m = process.memoryUsage()
       return [
-        '*NOX BOT* — server',
+        '*FLUX* — server',
         rule,
         `◈ os        ${os.platform()} ${os.release().slice(0, 6)}`,
         `◈ cores     ${os.cpus().length}`,
@@ -1132,7 +1132,7 @@ export const commands = {
   },
 
   guard: {
-    usage: 'nox guard [on|off]',
+    usage: 'flux guard [on|off]',
     description: 'group guards (admin)',
     run({ jid, args, sender }) {
       if (!isJidGroup(jid)) return 'guards only work in groups.'
@@ -1142,16 +1142,16 @@ export const commands = {
 
       if (!key) {
         return [
-          '*NOX BOT* — guards',
+          '*FLUX* — guards',
           rule,
           ...GUARD_KEYS.map((k) => `◈ ${k.padEnd(10)} ${g[k] ? 'on' : 'off'}`),
           '',
-          `toggle: \`nox guard ${GUARD_KEYS[0]} on\``,
+          `toggle: \`flux guard ${GUARD_KEYS[0]} on\``,
         ].join('\n')
       }
 
       if (!GUARD_KEYS.includes(key)) return `unknown guard "${key}". try: ${GUARD_KEYS.join(', ')}`
-      if (!['on', 'off'].includes(value)) return 'usage: `nox guard <name> on|off`'
+      if (!['on', 'off'].includes(value)) return 'usage: `flux guard <name> on|off`'
 
       setGroupSetting(jid, key, value === 'on')
       return `*${key}* → *${value}* (this chat only)`
@@ -1159,11 +1159,11 @@ export const commands = {
   },
 
   limit: {
-    usage: 'nox limit',
+    usage: 'flux limit',
     description: 'rate limits in effect',
     run() {
       return [
-        '*NOX BOT* — limits',
+        '*FLUX* — limits',
         rule,
         `◈ text reply cooldown  ${secs(LIMITS.textCooldownMs)} per chat`,
         `◈ menu tap cooldown   ${secs(LIMITS.tapCooldownMs)} per chat`,
@@ -1176,29 +1176,29 @@ export const commands = {
   },
 
   help: {
-    usage: 'nox help',
+    usage: 'flux help',
     description: 'all commands',
     run() {
       return [
-        '*NOX BOT* — commands',
+        '*FLUX* — commands',
         rule,
         ...Object.entries(commands).map(
           ([, c]) =>
             `◈ *${c.usage}* — ${c.description}${c.ownerOnly ? ' _owner only_' : ''}`,
         ),
         '',
-        'prefix `nox` works in any case. anyone can use it.',
+        'prefix `flux` works in any case. anyone can use it.',
       ].join('\n')
     },
   },
 
   owner: {
-    usage: 'nox owner',
+    usage: 'flux owner',
     description: 'owner contacts',
     ownerOnly: true,
     run() {
       return [
-        '*NOX BOT* — owners',
+        '*FLUX* — owners',
         rule,
         ...owners().map((n, i) => `${i === 0 ? '👑' : '◈'} +${n}`),
         '',
@@ -1208,7 +1208,7 @@ export const commands = {
   },
 
   note: {
-    usage: 'nox note <text>',
+    usage: 'flux note <text>',
     description: 'save / read / clear a chat note',
     run({ chat, args }) {
       const text = args.join(' ').trim()
@@ -1217,7 +1217,7 @@ export const commands = {
         const note = getNote(chat)
         return note
           ? `*note*\n${rule()}\n◈ ${note.text}\n◈ saved ${note.at.slice(11, 19)} UTC`
-          : 'no note in this chat. send: `nox note <text>`'
+          : 'no note in this chat. send: `flux note <text>`'
       }
 
       if (/^(clear|delete|rm|hapus)$/i.test(text)) {
@@ -1225,7 +1225,7 @@ export const commands = {
       }
 
       setNote(chat, text.slice(0, 400))
-      return 'note saved. read it with `nox note`'
+      return 'note saved. read it with `flux note`'
     },
   },
 }

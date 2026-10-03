@@ -71,7 +71,7 @@ export async function bootProgress(holdMs = 130) {
 /** One-line summary after the boot completes. */
 export function bootDone(extra = {}) {
   const bits = [
-    `bot ${white('NOX')}`,
+    `bot ${white('FLUX')}`,
     `${extra.stealth ?? 0}/5 stealth`,
     `${extra.commands ?? 0} commands`,
   ]

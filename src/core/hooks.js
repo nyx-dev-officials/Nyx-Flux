@@ -136,7 +136,7 @@ export async function onParticipantsUpdate(sock, { id, participants, action }) {
   }
 }
 
-/** Exposed so `nox guard` can list every toggle. */
+/** Exposed so `flux guard` can list every toggle. */
 export const GUARD_KEYS = Object.keys(DEFAULTS)
 export const guardDefaults = () => ({ ...DEFAULTS })
 export { isAdmin as isGroupAdmin }

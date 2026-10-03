@@ -15,10 +15,10 @@ const CATEGORIES = [
     title: '✦ Media',
     description: 'clip · album · gif · sticker',
     rows: [
-      { id: 'clip', title: 'nox clip', description: 'bundled clip as a link card' },
-      { id: 'album', title: 'nox album', description: '2-10 images as one album' },
-      { id: 'once', title: 'nox once', description: 'view-once image or video' },
-      { id: 'sticker', title: 'nox sticker', description: 'text → sticker' },
+      { id: 'clip', title: 'flux clip', description: 'bundled clip as a link card' },
+      { id: 'album', title: 'flux album', description: '2-10 images as one album' },
+      { id: 'once', title: 'flux once', description: 'view-once image or video' },
+      { id: 'sticker', title: 'flux sticker', description: 'text → sticker' },
     ],
   },
   {
@@ -26,10 +26,10 @@ const CATEGORIES = [
     title: '✦ AI Chat',
     description: 'chat · memory · summarising',
     rows: [
-      { id: 'ai', title: 'nox ai', description: 'chat · or switch mode on/off' },
-      { id: 'summarize', title: 'nox summarize', description: 'summarise any web page' },
-      { id: 'aiclear', title: 'nox aiclear', description: 'forget the chat' },
-      { id: 'aimodels', title: 'nox aimodels', description: 'AI status + models' },
+      { id: 'ai', title: 'flux ai', description: 'chat · or switch mode on/off' },
+      { id: 'summarize', title: 'flux summarize', description: 'summarise any web page' },
+      { id: 'aiclear', title: 'flux aiclear', description: 'forget the chat' },
+      { id: 'aimodels', title: 'flux aimodels', description: 'AI status + models' },
     ],
   },
   {
@@ -37,12 +37,12 @@ const CATEGORIES = [
     title: '✦ AI Generate',
     description: 'image · video · voice · music',
     rows: [
-      { id: 'img', title: 'nox img', description: 'generate an image' },
-      { id: 'video', title: 'nox video', description: 'generate a video' },
-      { id: 'tts', title: 'nox tts', description: 'text → voice note' },
-      { id: 'music', title: 'nox music', description: 'AI music clip' },
-      { id: 'hd', title: 'nox hd', description: 'upscale a replied image' },
-      { id: 'transcribe', title: 'nox transcribe', description: 'voice note → text' },
+      { id: 'img', title: 'flux img', description: 'generate an image' },
+      { id: 'video', title: 'flux video', description: 'generate a video' },
+      { id: 'tts', title: 'flux tts', description: 'text → voice note' },
+      { id: 'music', title: 'flux music', description: 'AI music clip' },
+      { id: 'hd', title: 'flux hd', description: 'upscale a replied image' },
+      { id: 'transcribe', title: 'flux transcribe', description: 'voice note → text' },
     ],
   },
   {
@@ -50,11 +50,11 @@ const CATEGORIES = [
     title: '✦ AI Files',
     description: 'pdf · docx · pptx · xlsx · html',
     rows: [
-      { id: 'pdf', title: 'nox pdf', description: 'AI-written PDF' },
-      { id: 'doc', title: 'nox doc', description: 'AI-written DOCX' },
-      { id: 'slide', title: 'nox slide', description: 'AI slide deck (PPTX)' },
-      { id: 'xlsx', title: 'nox xlsx', description: 'AI spreadsheet' },
-      { id: 'html', title: 'nox html', description: 'AI HTML page' },
+      { id: 'pdf', title: 'flux pdf', description: 'AI-written PDF' },
+      { id: 'doc', title: 'flux doc', description: 'AI-written DOCX' },
+      { id: 'slide', title: 'flux slide', description: 'AI slide deck (PPTX)' },
+      { id: 'xlsx', title: 'flux xlsx', description: 'AI spreadsheet' },
+      { id: 'html', title: 'flux html', description: 'AI HTML page' },
     ],
   },
   {
@@ -62,10 +62,10 @@ const CATEGORIES = [
     title: '✦ Broadcast',
     description: 'lists · announce · limits',
     rows: [
-      { id: 'list', title: 'nox list', description: 'saved recipient lists' },
-      { id: 'announce', title: 'nox announce', description: 'text every target' },
-      { id: 'limits', title: 'nox limits', description: 'pacing in effect' },
-      { id: 'send', title: 'nox send', description: 'media broadcast' },
+      { id: 'list', title: 'flux list', description: 'saved recipient lists' },
+      { id: 'announce', title: 'flux announce', description: 'text every target' },
+      { id: 'limits', title: 'flux limits', description: 'pacing in effect' },
+      { id: 'send', title: 'flux send', description: 'media broadcast' },
     ],
   },
   {
@@ -73,12 +73,12 @@ const CATEGORIES = [
     title: '✦ Status',
     description: 'bot · host · limits',
     rows: [
-      { id: 'info', title: 'nox info', description: 'full status card' },
-      { id: 'speed', title: 'nox speed', description: 'event-loop lag' },
-      { id: 'runtime', title: 'nox runtime', description: 'uptime + memory' },
-      { id: 'status', title: 'nox status', description: 'socket + session' },
-      { id: 'server', title: 'nox server', description: 'host stats' },
-      { id: 'limit', title: 'nox limit', description: 'rate limits' },
+      { id: 'info', title: 'flux info', description: 'full status card' },
+      { id: 'speed', title: 'flux speed', description: 'event-loop lag' },
+      { id: 'runtime', title: 'flux runtime', description: 'uptime + memory' },
+      { id: 'status', title: 'flux status', description: 'socket + session' },
+      { id: 'server', title: 'flux server', description: 'host stats' },
+      { id: 'limit', title: 'flux limit', description: 'rate limits' },
     ],
   },
   {
@@ -86,14 +86,14 @@ const CATEGORIES = [
     title: '✦ Tools',
     description: 'calc · qr · poll · notes',
     rows: [
-      { id: 'calc', title: 'nox calc', description: 'calculator' },
-      { id: 'qr', title: 'nox qr', description: 'QR code image' },
-      { id: 'poll', title: 'nox poll', description: 'poll message' },
-      { id: 'vcard', title: 'nox vcard', description: 'contact card' },
-      { id: 'loc', title: 'nox loc', description: 'location pin' },
-      { id: 'note', title: 'nox note', description: 'chat note' },
-      { id: 'banner', title: 'nox banner', description: 'typographic banner' },
-      { id: 'quote', title: 'nox quote', description: 'random quote' },
+      { id: 'calc', title: 'flux calc', description: 'calculator' },
+      { id: 'qr', title: 'flux qr', description: 'QR code image' },
+      { id: 'poll', title: 'flux poll', description: 'poll message' },
+      { id: 'vcard', title: 'flux vcard', description: 'contact card' },
+      { id: 'loc', title: 'flux loc', description: 'location pin' },
+      { id: 'note', title: 'flux note', description: 'chat note' },
+      { id: 'banner', title: 'flux banner', description: 'typographic banner' },
+      { id: 'quote', title: 'flux quote', description: 'random quote' },
     ],
   },
   {
@@ -101,9 +101,9 @@ const CATEGORIES = [
     title: '✦ Group',
     description: 'guards · owner',
     rows: [
-      { id: 'guard', title: 'nox guard', description: 'anti-link / welcome / toxic' },
-      { id: 'owner', title: 'nox owner', description: 'owner contacts' },
-      { id: 'whitelist', title: 'nox whitelist', description: 'blue-tick numbers' },
+      { id: 'guard', title: 'flux guard', description: 'anti-link / welcome / toxic' },
+      { id: 'owner', title: 'flux owner', description: 'owner contacts' },
+      { id: 'whitelist', title: 'flux whitelist', description: 'blue-tick numbers' },
     ],
   },
   {
@@ -111,11 +111,11 @@ const CATEGORIES = [
     title: '✦ Stealth',
     description: 'modules · message cache',
     rows: [
-      { id: 'stealth', title: 'nox stealth', description: 'the 5 modules' },
-      { id: 'cache', title: 'nox cache', description: 'recover deleted messages' },
-      { id: 'buttons', title: 'nox buttons', description: 'reply · link · copy demo' },
-      { id: 'callme', title: 'nox callme', description: 'call button card' },
-      { id: 'totalcmd', title: 'nox totalcmd', description: 'command count' },
+      { id: 'stealth', title: 'flux stealth', description: 'the 5 modules' },
+      { id: 'cache', title: 'flux cache', description: 'recover deleted messages' },
+      { id: 'buttons', title: 'flux buttons', description: 'reply · link · copy demo' },
+      { id: 'callme', title: 'flux callme', description: 'call button card' },
+      { id: 'totalcmd', title: 'flux totalcmd', description: 'command count' },
     ],
   },
 ]
@@ -129,27 +129,61 @@ const ALL_IDS = new Set([
   ...CATEGORY_IDS,
 ])
 
+/**
+ * Section grouping for the root menu.
+ *
+ * Nine categories in one flat list is a wall of text. Four labelled groups of
+ * two or three is scannable — the eye finds the group before it finds the row.
+ * The order here is the order they appear.
+ */
+const GROUPS = [
+  { key: 'create', title: 'CREATE', hint: 'make something' },
+  { key: 'talk', title: 'CONVERSE', hint: 'chat and look things up' },
+  { key: 'reach', title: 'REACH', hint: 'broadcast and groups' },
+  { key: 'system', title: 'SYSTEM', hint: 'health and controls' },
+]
+
+/** category key -> group key. Anything missing here is a bug, asserted below. */
+const GROUP_OF = {
+  media: 'create',
+  gen: 'create',
+  files: 'create',
+  ai: 'talk',
+  tools: 'talk',
+  broadcast: 'reach',
+  group: 'reach',
+  status: 'system',
+  stealth: 'system',
+}
+
+// A category that no group claims would silently vanish from the menu, so fail
+// at module load rather than shipping a menu with a missing entry.
+for (const c of CATEGORIES) {
+  if (!GROUP_OF[c.key]) throw new Error(`menu: category "${c.key}" is not in any group`)
+}
+
 const rowsOf = (list) =>
   list.map((r) => ({ header: '', title: r.title, description: r.description, id: r.id }))
 
-/** Root menu: one row per category. */
+/** Root menu: categories grouped into labelled sections. */
 export function buildMenu() {
   return {
     listMessage: {
-      title: 'NOX BOT',
-      description: 'Pick a category below',
-      footerText: 'prefix · nox',
-      sections: [
-        {
-          title: 'MENU',
-          rows: CATEGORIES.map((c) => ({
+      title: 'FLUX',
+      description: 'What do you need?',
+      footerText: 'Nyx · prefix: flux',
+      sections: GROUPS.map((group) => {
+        const members = CATEGORIES.filter((c) => GROUP_OF[c.key] === group.key);
+        return {
+          title: `${group.title} · ${group.hint}`,
+          rows: members.map((c) => ({
             header: '',
             title: c.title,
             description: c.description,
             id: `cat:${c.key}`,
           })),
-        },
-      ],
+        };
+      }),
     },
   }
 }
@@ -159,16 +193,18 @@ export function buildCategoryMenu(key) {
   const cat = byKey.get(key)
   if (!cat) return null
 
+  const name = cat.title.replace(/^✦\s*/, '').toUpperCase()
+
   return {
     listMessage: {
-      title: cat.title.replace(/^✦\s*/, '').toUpperCase(),
+      title: name,
       description: cat.description,
-      footerText: 'NOX BOT',
+      footerText: 'FLUX · Nyx',
       sections: [
-        { title: cat.title.replace(/^✦\s*/, '').toUpperCase(), rows: rowsOf(cat.rows) },
+        { title: `${name} COMMANDS`, rows: rowsOf(cat.rows) },
         {
           title: '',
-          rows: [{ header: '', title: '◂ back', description: 'main menu', id: 'cat:root' }],
+          rows: [{ header: '', title: '◂ main menu', description: 'back to categories', id: 'cat:root' }],
         },
       ],
     },

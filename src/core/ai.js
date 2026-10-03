@@ -12,11 +12,11 @@ import { logger } from '../utils/logger.js'
  */
 
 /**
- * NOX system prompt — identity, depth, and hard safety rules.
+ * Flux system prompt — identity, depth, and hard safety rules.
  * The scrubber below is the belt to this prompt's braces: even if a model ever
  * echoed a secret, it never reaches the chat.
  */
-export const NOX_SYSTEM = `You are Nox Bot, a WhatsApp assistant. Your identity is NOX: minimal, precise, monochrome, no filler.
+export const FLUX_SYSTEM = `You are Flux, a WhatsApp assistant. Your identity is FLUX: minimal, precise, monochrome, no filler.
 
 HOW TO ANSWER
 - Lead with the answer, then the detail. No preamble, no "Sure!", no restating the question.
@@ -102,8 +102,8 @@ export async function chat(chat, prompt, { imageUrl, system } = {}) {
     headers: {
       Authorization: `Bearer ${config.openrouterKey}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://github.com/nox-bot',
-      'X-Title': 'Nox Bot',
+      'HTTP-Referer': 'https://github.com/nyx-dev-officials',
+      'X-Title': 'Flux',
     },
     body: JSON.stringify({
       model: config.aiModel,
@@ -220,7 +220,7 @@ export async function speech(text, { voice } = {}) {
   const res = await fetch(url, { signal: AbortSignal.timeout(config.aiTimeoutMs * 2) })
   if (res.status === 402) {
     throw new Error(
-      'audio needs pollen credits on this Pollinations key (top up at pollinations.ai). `nox ai`, files and QR still work.',
+      'audio needs pollen credits on this Pollinations key (top up at pollinations.ai). `flux ai`, files and QR still work.',
     )
   }
   if (!res.ok) throw new Error(`speech ${res.status} — the free audio tier is capped`)

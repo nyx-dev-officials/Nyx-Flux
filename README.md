@@ -1,4 +1,6 @@
-# Nox Bot
+# FLUX
+
+> A WhatsApp assistant by **Nyx**.
 
 ![NYX banner](assets/nyx-banner.png)
 
@@ -73,15 +75,15 @@ Global prefix `nox` — works as `nox`, `Nox`, `NOX`. **Anyone in the chat can u
 
 | Command | What it does |
 |---|---|
-| `nox menu` | interactive button menu — 8 commands in 3 sections, tap a row |
-| `nox info` | status card: number, name, platform, uptime, lag, session, owners |
-| `nox speed` | event-loop lag + CPU — the honest "speed" reading |
-| `nox runtime` | uptime, start time, memory, node version |
-| `nox status` | socket state, connected-for, restarts, last error |
-| `nox limit` | the rate limits actually enforced, read from the same constants the handler uses |
-| `nox help` | list of commands |
-| `nox owner` | owner contacts — **owner-only** |
-| `nox note <text>` | save a note for this chat · `nox note` reads · `nox note clear` deletes |
+| `flux menu` | interactive button menu — 8 commands in 3 sections, tap a row |
+| `flux info` | status card: number, name, platform, uptime, lag, session, owners |
+| `flux speed` | event-loop lag + CPU — the honest "speed" reading |
+| `flux runtime` | uptime, start time, memory, node version |
+| `flux status` | socket state, connected-for, restarts, last error |
+| `flux limit` | the rate limits actually enforced, read from the same constants the handler uses |
+| `flux help` | list of commands |
+| `flux owner` | owner contacts — **owner-only** |
+| `flux note <text>` | save a note for this chat · `flux note` reads · `flux note clear` deletes |
 
 Every text reply **quotes the message that triggered it**, so you can always see
 which command a reply belongs to.
@@ -102,7 +104,7 @@ OWNER_NUMBERS=6281802152298,6288201767912,6288905164526,6283831459585,4475194044
 Example reply:
 
 ```
-[nox] *NOX BOT* — online
+[nox] *FLUX* — online
 ─────────────────
 number: +6283831459585
 name: NYX
@@ -130,7 +132,7 @@ model outputs images or video** (verified across all 22 free models).
 | PDF · DOCX · PPTX · XLSX · HTML · QR · stickers | rendered locally (pdfkit, docx, pptxgenjs, xlsx, sharp, resvg) | ✅ free forever |
 
 > `thinkingmachines/inkling:free` also has 1M context but OpenRouter locks it to
-> coding harnesses, so it 403s inside a bot. `nox aimodels` shows the live status.
+> coding harnesses, so it 403s inside a bot. `flux aimodels` shows the live status.
 
 ```bash
 # .env
@@ -144,20 +146,20 @@ them if they were ever pasted into a chat.
 
 | Command | Output |
 |---|---|
-| `nox ai <question>` | text reply; remembers this chat (8 turns) and reads images you reply with |
-| `nox summarize <url>` | fetches any page, AI summary |
-| `nox img <prompt>` | image (Pollinations) |
-| `nox sticker <text>` | text → WhatsApp sticker (webp 512²) |
-| `nox banner <headline>` | typographic banner in the Nox palette |
-| `nox qr <text>` | QR code PNG |
-| `nox poll <q> | <a> | <b>` | poll |
-| `nox vcard <name> <number>` | contact card |
-| `nox loc <lat,lng> [name]` | location pin |
-| `nox hd` | upscales the image you replied to |
-| `nox tts` / `nox music` | voice note / music clip (needs credits) |
-| `nox transcribe` | voice note → text (needs credits) |
-| `nox video <prompt>` | video (needs credits) |
-| `nox pdf` `nox doc` `nox slide` `nox xlsx` `nox html` | real files, rendered locally |
+| `flux ai <question>` | text reply; remembers this chat (8 turns) and reads images you reply with |
+| `flux summarize <url>` | fetches any page, AI summary |
+| `flux img <prompt>` | image (Pollinations) |
+| `flux sticker <text>` | text → WhatsApp sticker (webp 512²) |
+| `flux banner <headline>` | typographic banner in the Nox palette |
+| `flux qr <text>` | QR code PNG |
+| `flux poll <q> | <a> | <b>` | poll |
+| `flux vcard <name> <number>` | contact card |
+| `flux loc <lat,lng> [name]` | location pin |
+| `flux hd` | upscales the image you replied to |
+| `flux tts` / `flux music` | voice note / music clip (needs credits) |
+| `flux transcribe` | voice note → text (needs credits) |
+| `flux video <prompt>` | video (needs credits) |
+| `flux pdf` `flux doc` `flux slide` `flux xlsx` `flux html` | real files, rendered locally |
 
 ---
 
@@ -180,7 +182,7 @@ out the action:
 | `make a qr code for https://github.com` | QR PNG |
 | `what is 17 times 23` | plain chat (remembers the conversation) |
 
-`nox <command>` still works the whole time — the prefix just isn't required.
+`flux <command>` still works the whole time — the prefix just isn't required.
 
 **Cadence** (anti-spam, because every inbound message can trigger a reply):
 `AIMODE_COOLDOWN_MS` (default 8s) and `AIMODE_CALLS_PER_HOUR` (default 20) in
@@ -267,7 +269,7 @@ Session files live in `auth/` (git-ignored). **That folder is your login — nev
 | Symptom | Fix |
 |---|---|
 | `connection closed (connectionReplaced)` in a loop | Fixed in the socket teardown. If it still happens, another client is on this session — check the phone's Linked devices list and close any WhatsApp Web/Desktop session |
-| `already in use by another Nox Bot instance (pid N)` | Another bot is running — stop it, or delete `auth/instance.lock` if you're sure nothing runs |
+| `already in use by another Flux instance (pid N)` | Another bot is running — stop it, or delete `auth/instance.lock` if you're sure nothing runs |
 | QR never appears, `pairing-code request failed` | Check `PAIRING_NUMBER` format (digits only, country code) or remove it to fall back to QR |
 | `WhatsApp reports this session as gone` | Normal after logging out on the phone — run `npm start` and pair again |
 | Pairing code expired | Codes are short-lived — keep the phone screen open and re-run `npm start` for a fresh one |

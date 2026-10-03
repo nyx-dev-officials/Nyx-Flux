@@ -1,0 +1,33 @@
+Copyright (c) 2026 Nyx
+
+All rights reserved.
+
+FLUX is proprietary software owned by Nyx. No part of this software may be
+copied, modified, distributed, sublicensed, published, or used to create
+derivative works without prior written permission from the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+
+This project depends on third-party open-source software under its own
+licenses, including but not limited to:
+
+  @whiskeysockets/baileys  — MIT License
+  pino / pino-pretty        — MIT License
+  sharp                     — Apache-2.0
+  qrcode / qrcode-terminal  — MIT License
+  pdfkit                    — MIT License
+  docx / pptxgenjs / xlsx   — MIT License
+  @resvg/resvg-js           — MPL-2.0 / Apache-2.0
+  dotenv                    — BSD-2-Clause
+
+Those licenses govern those packages. This notice covers only FLUX's own
+source, which is not licensed under them.

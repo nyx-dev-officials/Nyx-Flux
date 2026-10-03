@@ -50,7 +50,7 @@ export async function startBot(auth) {
   sock.ev.on('creds.update', saveCreds)
 
   // Ultra-Light Baileys stealth layer — 5 modules installed on the live socket
-  installAll(sock, { file: 'data/nox-cache.db' })
+  installAll(sock, { file: 'data/flux-cache.db' })
   sock.ev.on('groups.participants.update', (event) => {
     onParticipantsUpdate(sock, event).catch((err) =>
       logger.error({ err: err?.message }, 'participants hook failed'),
@@ -85,7 +85,7 @@ async function handleUpdate(update, state) {
     setAttempts(0)
     logger.info(
       { jid: sock?.user?.id ?? 'unknown' },
-      'linked to WhatsApp — session saved. Nox Bot is up.',
+      'linked to WhatsApp — session saved. FLUX is up.',
     )
   }
 

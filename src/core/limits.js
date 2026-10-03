@@ -1,6 +1,6 @@
 /**
  * Anti-spam guardrails, defined once. The handler enforces them and the
- * `nox limit` command reports them — so the bot can never describe limits
+ * `flux limit` command reports them — so the bot can never describe limits
  * it isn't actually running.
  */
 export const LIMITS = Object.freeze({

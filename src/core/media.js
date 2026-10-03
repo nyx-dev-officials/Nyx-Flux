@@ -231,7 +231,7 @@ export async function sendBrandedPost(
   { media, title, url, body, quote } = {},
 ) {
   const info = proto.ContextInfo.ExternalAdReplyInfo.create({
-    title: String(title ?? 'NOX BOT').slice(0, 120),
+    title: String(title ?? 'FLUX').slice(0, 120),
     body: String(body ?? text ?? '').slice(0, 220),
     mediaType: 2, // VIDEO
     sourceUrl: url,

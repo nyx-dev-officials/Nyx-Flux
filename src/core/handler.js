@@ -12,11 +12,11 @@ import { tidy } from './util.js'
 import { createProgress, PROGRESS_TITLES, stagesFor } from '../utils/progress.js'
 import { logger } from '../utils/logger.js'
 
-/** Global prefix — `nox`, `Nox`, `NOX`, any case. */
-const PREFIX_RE = /^\s*nox\b/i
+/** Global prefix — `flux`, any case. */
+const PREFIX_RE = /^\s*flux\b/i
 
 /** Every text reply carries this tag: the #1 anti-loop guard. */
-const TAG = '[nox]'
+const TAG = '[flux]'
 
 /** Chats the bot never answers in. */
 const JUNK_JIDS = new Set([
@@ -140,7 +140,7 @@ async function maybeReply(sock, msg) {
   if (tap) return runCommand(sock, msg, jid, null, tap)
 }
 
-/** Normal `nox <cmd>` path (and menu taps). */
+/** Normal `flux <cmd>` path (and menu taps). */
 async function runCommand(sock, msg, jid, text, tap) {
   const parts = text ? text.trim().split(/\s+/) : []
   const raw = tap ?? parts[1]
@@ -153,7 +153,7 @@ async function runCommand(sock, msg, jid, text, tap) {
 
   const quoteKey = msg.key
 
-  // bare "nox" (or a category id) opens the menu instead of dumping text
+  // bare "flux" (or a category id) opens the menu instead of dumping text
   if (!name || name === 'menu' || isCategory(name)) {
     await dispatch(sock, msg, jid, commands.menu, [name === 'menu' ? (parts[2] ?? '') : name], quoteKey)
     return

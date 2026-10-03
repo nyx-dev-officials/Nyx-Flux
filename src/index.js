@@ -36,7 +36,7 @@ async function main() {
       session: config.sessionDir,
       link: registered ? 'saved-session' : auth.method,
     },
-    'Nox Bot starting — commands + stealth layer',
+    'FLUX starting — commands + stealth layer',
   )
 
   const { commands } = await import('./core/commands.js')

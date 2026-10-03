@@ -38,7 +38,7 @@ export function acquireInstanceLock() {
     const pid = Number.parseInt(fs.readFileSync(lockPath, 'utf8'), 10)
     if (Number.isInteger(pid) && pidAlive(pid)) {
       throw new Error(
-        `This session is already in use by another Nox Bot instance (pid ${pid}). ` +
+        `This session is already in use by another Flux instance (pid ${pid}). ` +
           'Stop it first — two clients on one session is how accounts get flagged.',
       )
     }

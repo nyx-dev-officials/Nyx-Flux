@@ -9,7 +9,7 @@ import { logger } from '../utils/logger.js'
  *
  * Every message the bot sees is written to a local SQLite file keyed by its
  * message id. When someone revokes a message (protocolMessage type 0), the
- * content is still in the cache and can be read back with `nox cache`.
+ * content is still in the cache and can be read back with `flux cache`.
  *
  * Deliberate choices:
  *  - local only, nothing is ever re-sent unless AUTORESTORE=1
@@ -17,7 +17,7 @@ import { logger } from '../utils/logger.js'
  */
 
 const DIR = path.join('data')
-const FILE = path.join(DIR, 'nox-cache.db')
+const FILE = path.join(DIR, 'flux-cache.db')
 const MAX_ROWS = config.antiDeleteMax ?? 20_000
 
 let db = null
@@ -104,7 +104,7 @@ export function recoverMessage(messageId) {
   }
 }
 
-/** `nox cache` — latest / by id / all revokes in this chat. */
+/** `flux cache` — latest / by id / all revokes in this chat. */
 export function listCache({ chat, id, revokesOnly = false, limit = 10 } = {}) {
   const db = open()
   if (id) {
