@@ -15,7 +15,6 @@ const CATEGORIES = [
     title: '✦ Media',
     description: 'clip · album · gif · sticker',
     rows: [
-      { id: 'clip', title: 'flux clip', description: 'bundled clip as a link card' },
       { id: 'album', title: 'flux album', description: '2-10 images as one album' },
       { id: 'once', title: 'flux once', description: 'view-once image or video' },
       { id: 'sticker', title: 'flux sticker', description: 'text → sticker' },

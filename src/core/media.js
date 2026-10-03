@@ -155,39 +155,36 @@ export async function sendAdReply(sock, jid, file, { title, body, url, sourceUrl
   const isVideo = guessMime(file).startsWith('video/')
   const media = await upload(sock, file)
 
-  const { message } = await generateWAMessageFromContent(
-    jid,
-    {
-      videoMessage: isVideo
-        ? {
-            ...media.video,
-            contextInfo: proto.ContextInfo.create({
-              externalAdReply: proto.ContextInfo.ExternalAdReplyInfo.create({
-                title: String(title ?? '').slice(0, 200),
-                body: String(body ?? '').slice(0, 400),
-                mediaType: 1,
-                thumbnailUrl: media.video?.thumbnailUrl ?? null,
-                sourceUrl: sourceUrl ?? url,
-              }),
-            }),
-          }
-        : {
-            imageMessage: {
-              ...media.image,
-              contextInfo: proto.ContextInfo.create({
-                externalAdReply: proto.ContextInfo.ExternalAdReplyInfo.create({
-                  title: String(title ?? '').slice(0, 200),
-                  body: String(body ?? '').slice(0, 400),
-                  mediaType: 1,
-                  thumbnailUrl: media.image?.thumbnailUrl ?? null,
-                  sourceUrl: sourceUrl ?? url,
-                }),
-              }),
-            },
-          },
-    },
-    {},
-  )
+  // The card is opt-in, same gate as the branded post. With it off this sends
+  // the media with the link in the caption and no contextInfo at all, so a
+  // phone check isolates the media from the card in one step.
+  const wantCard = process.env.BRAND_ADREPLY === '1'
+  const link = sourceUrl ?? url
+
+  const contextInfo = wantCard
+    ? proto.ContextInfo.create({
+        externalAdReply: proto.ContextInfo.ExternalAdReplyInfo.create({
+          title: String(title ?? '').slice(0, 200),
+          body: String(body ?? '').slice(0, 400),
+          // Matches the media it describes. This was hardcoded to IMAGE on a
+          // videoMessage, which is the kind of token mismatch a strict client
+          // rejects outright.
+          mediaType: isVideo ? 2 : 1,
+          thumbnailUrl: (isVideo ? media.video?.thumbnailUrl : media.image?.thumbnailUrl) ?? null,
+          sourceType: 'URL',
+          sourceId: String(link).slice(0, 200),
+          sourceUrl: link,
+        }),
+      })
+    : undefined
+
+  const caption = wantCard ? '' : `${body ?? ''}\n\n${link}`.trim()
+
+  const payload = isVideo
+    ? { videoMessage: { ...media.video, ...(caption ? { caption } : {}), ...(contextInfo ? { contextInfo } : {}) } }
+    : { imageMessage: { ...media.image, ...(caption ? { caption } : {}), ...(contextInfo ? { contextInfo } : {}) } }
+
+  const { message } = await generateWAMessageFromContent(jid, payload, {})
 
   await sock.relayMessage(jid, message, {})
   return true
@@ -311,20 +308,31 @@ export async function sendBrandedPost(
   const isVideo = guessMime(media).startsWith('video/')
   const uploaded = await upload(sock, media)
 
+  // `gifPlayback` is only truthful for a clip that actually is one.
+  //
+  // It tells the client "loop this inline", and a GIF is a video message with
+  // NO audio track. Setting it on an mp4 that carries an audio stream produces
+  // a message whose metadata contradicts its own content — and WhatsApp's
+  // mobile clients reject the whole message for that, which surfaces as
+  // "this message cannot be loaded" rather than as a rendering glitch. The
+  // web client is lenient and shows it fine, which is why this looked like a
+  // card problem when it was the media all along.
+  const loops = String(media).toLowerCase().split(/[?#]/)[0].endsWith('.gif')
+
   const message = isVideo
     ? {
         videoMessage: {
           ...uploaded.video,
-          gifPlayback: true, // renders as an inline loop
-          caption: text ? String(text).slice(0, 900) : '',
-          contextInfo,
+          ...(loops ? { gifPlayback: true } : {}),
+          ...(bodyText ? { caption: bodyText.slice(0, 900) } : {}),
+          ...(contextInfo ? { contextInfo } : {}),
         },
       }
     : {
         imageMessage: {
           ...uploaded.image,
-          caption: text ? String(text).slice(0, 900) : '',
-          contextInfo,
+          ...(bodyText ? { caption: bodyText.slice(0, 900) } : {}),
+          ...(contextInfo ? { contextInfo } : {}),
         },
       }
 

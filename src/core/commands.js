@@ -39,10 +39,9 @@ import {
 } from './ai.js'
 import { aiModeLimits, isAiMode, setAiMode } from './aimode.js'
 import { renderDocx, renderPdf, renderPptx, slug } from './render.js'
-import { sendAdReply, sendAlbum, sendHeaderCard, sendViewOnce } from './media.js'
+import { sendAlbum, sendHeaderCard, sendViewOnce } from './media.js'
 
 const HEADER_BANNER = 'assets/nyx-banner.png'
-const CLIP = 'assets/videos/flux-clip.mp4'
 import {
   addToWhitelist,
   cacheLatest,
@@ -1015,19 +1014,6 @@ export const commands = {
     },
   },
 
-  clip: {
-    usage: 'flux clip',
-    description: 'send the bundled clip as a link-card post',
-    async run({ sock, jid }) {
-      if (!fs.existsSync(CLIP)) return 'clip is missing from assets/videos.'
-      await sendAdReply(sock, jid, CLIP, {
-        title: 'FLUX',
-        body: 'installed · link card',
-        url: 'https://github.com/WhiskeySockets/Baileys',
-      })
-      return null
-    },
-  },
 
   album: {
     usage: 'flux album <file> <file> …',
