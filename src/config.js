@@ -29,7 +29,7 @@ export const config = Object.freeze({
   // Branded posts: every reply carries the looping clip + a link card.
   // Off by default — set BRAND_MEDIA=1 in .env to turn it on.
   brandMedia: str(process.env.BRAND_MEDIA) === '1',
-  brandFile: str(process.env.BRAND_FILE) || 'assets/videos/flux-loop.mp4',
+  brandFile: str(process.env.BRAND_FILE) || 'assets/videos/flux-clip.mp4',
   brandTitle: str(process.env.BRAND_TITLE) || 'FLUX',
   brandUrl: str(process.env.BRAND_URL) || 'https://nyx-devs.vercel.app',
   /**

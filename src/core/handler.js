@@ -3,7 +3,7 @@ import { commands } from './commands.js'
 import { isOwner } from './owner.js'
 import { buildCategoryMenu, buildMenu, isCategory, resolveTap } from './menu.js'
 import { runGuards } from './hooks.js'
-import { sendBrandedPost } from './media.js'
+import { isRemote, sendBrandedPost } from './media.js'
 import { LIMITS } from './limits.js'
 import { aiModeGate, isAiMode, shouldRespond } from './aimode.js'
 import { routeIntent } from './router.js'
@@ -70,7 +70,11 @@ function queuedSend(sock, jid, content, quoteKey) {
 
   // branded post: text replies carry the looping clip + a link card
   if (config.brandMedia && typeof content === 'string' && payload.text) {
-    const media = fs.existsSync(config.brandFile) ? config.brandFile : null
+    // A URL is not on disk, so existsSync would always say no and the media
+    // would silently never attach — leaving a text message whose only visual is
+    // a card, which is exactly what mobile clients refuse to render.
+    const source = config.brandFile
+    const media = isRemote(source) ? source : fs.existsSync(source) ? source : null
     sendChain = sendChain
       .then(async () => {
         await sleep(pick(LIMITS.minSendDelayMs, LIMITS.maxSendDelayMs))
@@ -78,7 +82,6 @@ function queuedSend(sock, jid, content, quoteKey) {
           media,
           title: config.brandTitle,
           url: config.brandUrl,
-          thumb: config.brandThumb,
           body: content.slice(0, 200),
           quote: quoteKey,
         })

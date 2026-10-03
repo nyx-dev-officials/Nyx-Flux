@@ -17,29 +17,57 @@ import {
 
 /* ── media upload helper ───────────────────────────────────────────── */
 
+/** Local path or remote URL. Baileys uploads either to WhatsApp's CDN. */
+const isRemote = (source) => /^https?:\/\//i.test(String(source ?? ''))
+
 const read = (source) =>
-  fs.readFileSync(source).toString('base64')
+  isRemote(source)
+    ? throwRemoteRead(source)
+    : fs.readFileSync(source).toString('base64')
+
+/**
+ * `read` is a local-file helper only. Remote media is fetched and uploaded by
+ * `prepareWAMessageMedia`, which is the path that ends up with WhatsApp CDN
+ * URLs — the only thing mobile clients will render.
+ */
+function throwRemoteRead(source) {
+  throw new Error(
+    `read() is for local files; "${source}" is a URL. Use upload(), which fetches and uploads it.`,
+  )
+}
 
 const guessMime = (file) => {
-  const ext = path.extname(file).toLowerCase()
+  // Strip the query and fragment: path.extname('/clip.mp4?v=2') is '.mp4?v=2',
+  // which matches nothing and silently degrades the upload to octet-stream.
+  const clean = String(file ?? '').split(/[?#]/)[0]
+  const ext = path.extname(clean).toLowerCase()
   return (
     {
       '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
       '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4',
-      '.mov': 'video/quicktime', '.pdf': 'application/pdf',
+      '.mov': 'video/quicktime', '.m4v': 'video/x-m4v', '.webm': 'video/webm',
+      '.pdf': 'application/pdf',
     }[ext] ?? 'application/octet-stream'
   )
 }
 
-const mediaFrom = (file) => ({
-  [guessMime(file).startsWith('video/') ? 'video' : 'image']: { url: file },
-})
+const mediaFrom = (file) => {
+  // A remote URL is downloaded by prepareWAMessageMedia and re-uploaded to
+  // WhatsApp's CDN, so the message carries CDN URLs and renders on every
+  // client. Pointing a videoMessage straight at a third-party URL does not work
+  // — clients will not fetch it.
+  const mime = guessMime(file)
+  return { [mime.startsWith('video/') ? 'video' : 'image']: { url: file } }
+}
 
 const upload = async (sock, file, extra = {}) =>
   prepareWAMessageMedia(mediaFrom(file), {
     upload: sock.waUploadToServer,
     ...extra,
   })
+
+/** Exported so callers can decide whether a source is fetchable. */
+export { isRemote }
 
 /* ── album ─────────────────────────────────────────────────────────── */
 
@@ -230,14 +258,22 @@ export async function sendBrandedPost(
   text,
   { media, title, url, body, thumb, quote } = {},
 ) {
+  // `thumbnailUrl` is deliberately NOT set by default.
+  //
+  // WhatsApp clients only resolve that field for hosts they recognise (their
+  // own CDN). An arbitrary https URL renders on web and is dropped on Android
+  // and iOS, which fails the whole card — the user sees "this message cannot
+  // be loaded" and the text goes with it.
+  //
+  // The reliable visual is the media itself: send the clip as the message body
+  // and let the card carry the title and link. That is what WhatsApp Business
+  // does for link posts, and it renders everywhere.
   const info = proto.ContextInfo.ExternalAdReplyInfo.create({
     title: String(title ?? 'FLUX').slice(0, 120),
     body: String(body ?? text ?? '').slice(0, 220),
-    mediaType: 2, // VIDEO
+    mediaType: media ? 2 : 0, // VIDEO when we attach one, NONE when text-only
     sourceUrl: url,
-    // The recipient can see where the card points. Omitting this does not make
-    // the card subtler, it just removes the one thing that lets someone check
-    // before tapping.
+    // Opt-in escape hatch for a self-hosted thumbnail. Off unless configured.
     ...(thumb ? { thumbnailUrl: thumb } : {}),
   })
 
