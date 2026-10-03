@@ -197,6 +197,55 @@ const QUOTES = [
  * already sent its own payload (buttons/quick replies).
  */
 export const commands = {
+  /**
+   * Mobile render selftest.
+   *
+   * Sends one of each message shape, plainly labelled, so a single look at a
+   * real handset says which shape fails to load. Guessing at this from the
+   * source cost several rounds already — the payload can be provably minimal
+   * and still be what a client refuses. This replaces guessing with a reading.
+   *
+   * Everything here is deliberately plain: no link card, no quote, no tag.
+   */
+  selftest: {
+    usage: 'flux selftest',
+    description: 'send one of each message shape, labelled 1-7, for a phone check',
+    async run({ sock, jid }) {
+      const send = (n, label, payload) =>
+        sock
+          .sendMessage(jid, payload)
+          .then(() => `sent ${n} — ${label}`)
+          .catch((err) => `FAILED ${n} — ${label}: ${err?.message?.slice(0, 80)}`)
+
+      const out = []
+      out.push(await send(1, 'plain text', { text: '1 — plain text, no media' }))
+      out.push(await send(2, 'text + link', { text: '2 — text with a link\nhttps://nyx-devs.vercel.app' }))
+      out.push(await send(3, 'image', {
+        image: fs.existsSync(HEADER_BANNER) ? HEADER_BANNER : undefined,
+        caption: '3 — image',
+      }))
+      out.push(await send(4, 'video', {
+        video: fs.existsSync('assets/videos/flux-clip.mp4') ? 'assets/videos/flux-clip.mp4' : undefined,
+        caption: '4 — video, plain',
+      }))
+      out.push(await send(5, 'buttons', {
+        text: '5 — buttons',
+        buttons: {
+          buttons: [
+            { buttonId: 'a', buttonText: { displayText: 'Yes' } },
+            { buttonId: 'b', buttonText: { displayText: 'No' } },
+          ],
+        },
+      }))
+      out.push(await send(6, 'list', buildMenu()))
+      out.push(await send(7, 'quoted reply', {
+        text: '7 — quoted reply (if this alone fails, the quote key is the problem)',
+      }))
+
+      return out.join('\n')
+    },
+  },
+
   tts: {
     usage: 'flux tts <text>',
     description: 'text → voice note',

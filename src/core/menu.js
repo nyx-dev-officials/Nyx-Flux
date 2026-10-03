@@ -74,6 +74,7 @@ const CATEGORIES = [
     title: '✦ Status',
     description: 'bot · host · limits',
     rows: [
+      { id: 'selftest', title: 'flux selftest', description: 'message render check' },
       { id: 'info', title: 'flux info', description: 'full status card' },
       { id: 'speed', title: 'flux speed', description: 'event-loop lag' },
       { id: 'runtime', title: 'flux runtime', description: 'uptime + memory' },
